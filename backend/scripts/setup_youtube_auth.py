@@ -24,17 +24,26 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
-from src.services.youtube_headless_uploader import HeadlessYouTubeUploader, PROFILE_DIR, COOKIES_FILE
+from src.services.youtube_headless_uploader import (
+    COOKIES_FILE,
+    PROFILE_DIR,
+    HeadlessYouTubeUploader,
+    _clear_stale_profile_locks,
+    normalize_playwright_cookies,
+)
 from playwright.async_api import async_playwright
 
+
 def bring_to_front():
-    try:
-        subprocess.run([
-            "osascript", "-e",
-            'tell application "Google Chrome for Testing" to activate'
-        ], check=False)
-    except Exception:
-        pass
+    for script in (
+        'tell application "Google Chrome for Testing" to activate',
+        'tell application "System Events" to set frontmost of every process whose name contains "Chrome for Testing" to true',
+    ):
+        try:
+            subprocess.run(["osascript", "-e", script], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            pass
+
 
 async def interactive_login():
     print("=" * 65)
@@ -47,6 +56,9 @@ async def interactive_login():
     print("3. From then on, all uploads will run 100% silently in the background!")
     print("=" * 65)
 
+    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+    _clear_stale_profile_locks(PROFILE_DIR)
+
     async with async_playwright() as p:
         context = await p.chromium.launch_persistent_context(
             user_data_dir=str(PROFILE_DIR),
@@ -56,21 +68,25 @@ async def interactive_login():
                 "--disable-blink-features=AutomationControlled",
                 "--no-sandbox",
                 "--disable-setuid-sandbox",
-                "--disable-infobars"
-            ]
+                "--disable-infobars",
+            ],
         )
-        bring_to_front()
-        
+
         # Get or create page
         pages = context.pages
         page = pages[0] if pages else await context.new_page()
-        
+
         print("Navigating to https://studio.youtube.com ...")
-        bring_to_front()
         try:
             await page.goto("https://studio.youtube.com", timeout=60000)
         except Exception as e:
             print(f"Initial navigation notice: {e}")
+
+        try:
+            await page.bring_to_front()
+        except Exception:
+            pass
+        bring_to_front()
 
         print("\nWaiting for you to complete sign-in in the browser window...")
         print("(Auto-detecting login progress every 2 seconds for up to 10 minutes...)\n")
@@ -85,36 +101,35 @@ async def interactive_login():
                     current_url = page.url
                     # Check if user reached studio.youtube.com and is not on Google accounts/signin
                     if "studio.youtube.com" in current_url and "accounts.google.com" not in current_url:
-                        # Extra verification: wait for studio dashboard content or title
                         title = await page.title()
                         if "channel" in current_url or "dashboard" in current_url or "Studio" in title or "YouTube" in title:
                             print(f"[SUCCESS] Login detected! Current URL: {current_url} | Title: {title}")
                             logged_in = True
-                            await asyncio.sleep(3) # Wait 3s for session cookies to settle
+                            await asyncio.sleep(3)
                             break
                 else:
                     print("Browser window was closed by user.")
                     break
             except Exception as e:
-                # Handle possible window close or context disconnect
                 if "Target page, context or browser has been closed" in str(e):
                     print("Browser window closed.")
                     break
             await asyncio.sleep(2)
 
-        # Save cookies and persistent storage state
-        state_file = BACKEND_DIR / "browser_data" / "storage_state.json"
-        try:
-            await context.storage_state(path=str(state_file))
-            print(f"[SUCCESS] Saved persistent storage state to: {state_file}")
-            
-            # Also extract and save raw cookies for backup
-            cookies = await context.cookies()
-            with open(COOKIES_FILE, "w") as f:
-                json.dump(cookies, f, indent=2)
-            print(f"[SUCCESS] Exported {len(cookies)} cookies to: {COOKIES_FILE}")
-        except Exception as e:
-            print(f"Notice saving state: {e}")
+        # Only persist session files when login succeeded so a timeout/cancel never erases existing cookies.
+        if logged_in:
+            state_file = BACKEND_DIR / "browser_data" / "storage_state.json"
+            try:
+                await context.storage_state(path=str(state_file))
+                print(f"[SUCCESS] Saved persistent storage state to: {state_file}")
+                cookies = await context.cookies()
+                with open(COOKIES_FILE, "w", encoding="utf-8") as f:
+                    json.dump(cookies, f, indent=2)
+                print(f"[SUCCESS] Exported {len(cookies)} cookies to: {COOKIES_FILE}")
+            except Exception as e:
+                print(f"Notice saving state: {e}")
+        else:
+            print("[NOTICE] Login not completed; preserved existing cookie files without overwriting.")
 
         try:
             await context.close()
@@ -145,18 +160,52 @@ async def check_status():
         print("  python scripts/setup_youtube_auth.py --login")
         print("  OR export cookies from Chrome extension into backend/browser_data/youtube_cookies.json")
 
+def _parse_netscape_cookies(raw_text: str) -> list:
+    cookies = []
+    for line in raw_text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) < 7:
+            continue
+        domain, _, path, secure, expires, name, value = parts[:7]
+        c = {
+            "domain": domain,
+            "path": path or "/",
+            "secure": secure.upper() == "TRUE",
+            "name": name,
+            "value": value,
+        }
+        try:
+            exp = float(expires)
+            if exp > 0:
+                c["expires"] = exp
+        except ValueError:
+            pass
+        cookies.append(c)
+    return cookies
+
+
 def import_cookies(source_path: str):
-    src = Path(source_path)
+    src = Path(source_path).expanduser()
     if not src.exists():
         print(f"[ERROR] Source file not found: {src}")
         return
-    with open(src, "r") as f:
-        data = json.load(f)
+    raw_text = src.read_text(encoding="utf-8")
+    try:
+        raw_data = json.loads(raw_text)
+    except json.JSONDecodeError:
+        raw_data = _parse_netscape_cookies(raw_text)
+    normalized = normalize_playwright_cookies(raw_data)
+    if not normalized:
+        print(f"[ERROR] No valid cookies parsed from {src}")
+        return
     COOKIES_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(COOKIES_FILE, "w") as f:
-        json.dump(data, f, indent=2)
-    print(f"[SUCCESS] Imported {len(data)} cookies to {COOKIES_FILE}")
-    print("Now run: python scripts/setup_youtube_auth.py --check to verify.")
+    with open(COOKIES_FILE, "w", encoding="utf-8") as f:
+        json.dump(normalized, f, indent=2)
+    print(f"[SUCCESS] Imported {len(normalized)} normalized cookies to {COOKIES_FILE}")
+    asyncio.run(check_status())
 
 def main():
     parser = argparse.ArgumentParser(description="SupoClip YouTube Authentication Setup")

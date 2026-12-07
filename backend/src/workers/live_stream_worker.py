@@ -167,7 +167,7 @@ async def process_single_streamer(s: Any) -> None:
                 )
 
                 # Maintain full 20-minute rolling buffer (20 chunks, 60s each) for rich context and topic-shift detection
-                LiveStreamService.purge_old_segments(session.buffer_dir, max_segments=max(s.buffer_minutes, 20))
+                LiveStreamService.purge_old_segments(session.buffer_dir, max_segments=max(s.buffer_minutes, 60))
 
                 # Run sliding AI moment detection & rendering in parallel
                 clips = await LiveStreamService.evaluate_buffer_for_moments(

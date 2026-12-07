@@ -1,13 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import {
   Activity,
   ArrowUpDown,
+  Check,
+  Copy,
   ExternalLink,
   Filter,
   Flame,
   RefreshCw,
   Sparkles,
+  Trash2,
   Users,
 } from "lucide-react";
 import type { LiveClip, ScoreThreshold, SortOrder, Streamer } from "./types";
@@ -23,6 +27,7 @@ interface LiveClipsFeedProps {
   minScoreFilter: ScoreThreshold;
   onChangeMinScoreFilter: (score: ScoreThreshold) => void;
   totalClipCount: number;
+  onDeleteClip?: (clipId: string) => void;
 }
 
 function StreamerClipPill({ name, platform }: { name?: string; platform?: string }) {
@@ -51,7 +56,25 @@ export function LiveClipsFeed({
   minScoreFilter,
   onChangeMinScoreFilter,
   totalClipCount,
+  onDeleteClip,
 }: LiveClipsFeedProps) {
+  const [copiedClipId, setCopiedClipId] = useState<string | null>(null);
+
+  const handleCopyLink = async (clip: LiveClip) => {
+    const fullUrl =
+      typeof window !== "undefined" && clip.url.startsWith("/")
+        ? `${window.location.origin}${clip.url}`
+        : clip.url;
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      setCopiedClipId(clip.id);
+      setTimeout(() => {
+        setCopiedClipId((prev) => (prev === clip.id ? null : prev));
+      }, 1500);
+    } catch (e) {
+      console.error("Failed to copy clip link:", e);
+    }
+  };
   const hasActiveFilters =
     sortOrder !== "score-desc" || minScoreFilter !== "all" || selectedStreamer !== "all";
 
@@ -213,14 +236,45 @@ export function LiveClipsFeed({
 
                 <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground border-t border-border pt-2.5">
                   <span>{clip.duration ? `${Math.round(clip.duration)}s` : "Clip"}</span>
-                  <a
-                    href={clip.url}
-                    download={clip.filename}
-                    className="flex items-center gap-1 font-medium text-red-400 hover:text-red-300 transition"
-                  >
-                    Download
-                    <ExternalLink className="size-3" />
-                  </a>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyLink(clip)}
+                      className="flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
+                      title="Copy clip link to share or compare"
+                    >
+                      {copiedClipId === clip.id ? (
+                        <>
+                          <Check className="size-3.5 text-emerald-400" />
+                          <span className="text-emerald-400">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="size-3.5" />
+                          <span>Copy Link</span>
+                        </>
+                      )}
+                    </button>
+                    {onDeleteClip && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteClip(clip.id)}
+                        className="flex items-center gap-1 font-medium text-muted-foreground hover:text-destructive transition cursor-pointer"
+                        title="Delete clip from backend and library"
+                      >
+                        <Trash2 className="size-3.5" />
+                        Delete
+                      </button>
+                    )}
+                    <a
+                      href={clip.url}
+                      download={clip.filename}
+                      className="flex items-center gap-1 font-medium text-red-400 hover:text-red-300 transition"
+                    >
+                      Download
+                      <ExternalLink className="size-3" />
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

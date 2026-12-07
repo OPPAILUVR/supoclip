@@ -14,15 +14,56 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...media.streamer_face_model import (
+    delete_streamer_face_profile,
+    enroll_streamer_from_channel,
+    get_streamer_face_profile,
+)
 from .buffer_manager import (
     BUFFER_DIR,
     CLIPS_DIR,
+    _ffmpeg_path,
     stop_buffer_recording,
     update_active_session_format,
 )
 from .cookies_and_probe import normalize_streamer_url, probe_live_status
 
 logger = logging.getLogger(__name__)
+_ENROLL_TASKS: set[asyncio.Task[Any]] = set()
+
+
+async def _background_enroll_streamer_face(
+    platform: str,
+    channel_url: str,
+    streamer_name: str,
+    streamer_id: str,
+    channel_handle: str,
+    stream_url: Optional[str] = None,
+) -> None:
+    """Enroll a streamer's face model in the background without blocking HTTP responses."""
+    try:
+        prof = await asyncio.to_thread(
+            enroll_streamer_from_channel,
+            platform,
+            channel_url,
+            streamer_name,
+            streamer_id=streamer_id,
+            channel_handle=channel_handle,
+            stream_url=stream_url,
+            ffmpeg_bin=_ffmpeg_path(),
+        )
+        if prof:
+            logger.info(
+                "Auto-enrolled face model for '%s' (%s embeddings from %s)",
+                streamer_name, len(prof.get("embeddings") or []), prof.get("source_label"),
+            )
+        else:
+            logger.info(
+                "No initial face samples available yet for '%s'; will enroll from live stream frames",
+                streamer_name,
+            )
+    except Exception as exc:
+        logger.warning("Background face enrollment notice for '%s': %s", streamer_name, exc)
 
 
 async def record_event(
@@ -64,7 +105,7 @@ async def add_streamer(
     platform: str,
     identifier: str,
     buffer_minutes: int = 20,
-    min_virality_score: int = 75,
+    min_virality_score: int = 0,
     clip_format: str = "40_60",
 ) -> Dict[str, Any]:
     """Add a streamer to the watch list."""
@@ -117,6 +158,22 @@ async def add_streamer(
             db, streamer_id, "stream_started", title=title, virality_score=None, details=live_probe
         )
 
+    # Enroll facial identity model in memory + disk right when streamer is added.
+    enroll_task = asyncio.create_task(
+        _background_enroll_streamer_face(
+            platform=platform,
+            channel_url=channel_url,
+            streamer_name=name,
+            streamer_id=streamer_id,
+            channel_handle=handle,
+            stream_url=stream_url if is_live else None,
+        )
+    )
+    _ENROLL_TASKS.add(enroll_task)
+    enroll_task.add_done_callback(_ENROLL_TASKS.discard)
+
+    existing_prof = get_streamer_face_profile(name, streamer_id=streamer_id, channel_handle=handle)
+
     return {
         "id": streamer_id,
         "name": name,
@@ -129,6 +186,7 @@ async def add_streamer(
         "min_virality_score": min_virality_score,
         "clip_format": clip_format,
         "is_active": True,
+        "face_model_ready": existing_prof is not None,
     }
 
 
@@ -162,6 +220,9 @@ async def list_streamers(db: AsyncSession, user_id: str) -> List[Dict[str, Any]]
             "min_virality_score": r.min_virality_score,
             "clip_format": getattr(r, "clip_format", "40_60") or "40_60",
             "clip_count": r.clip_count,
+            "face_model_ready": get_streamer_face_profile(
+                r.name, streamer_id=r.id, channel_handle=r.channel_handle
+            ) is not None,
             "last_checked_at": r.last_checked_at.isoformat() if r.last_checked_at else None,
             "last_live_at": r.last_live_at.isoformat() if r.last_live_at else None,
         }
@@ -203,7 +264,7 @@ async def delete_streamer(db: AsyncSession, user_id: str, streamer_id: str) -> b
     streamer_name = streamer[1]
     current_task_id = streamer[2]
 
-    stop_buffer_recording(streamer_id)
+    stop_buffer_recording(streamer_id, purge_files=True)
     for bdir in (BUFFER_DIR / streamer_id, Path("uploads/live_buffers") / streamer_id):
         if bdir.exists():
             shutil.rmtree(bdir, ignore_errors=True)
@@ -282,6 +343,7 @@ async def delete_streamer(db: AsyncSession, user_id: str, streamer_id: str) -> b
         {"id": streamer_id, "user_id": user_id},
     )
     await db.commit()
+    delete_streamer_face_profile(streamer_id=streamer_id)
     logger.info("Completely deleted streamer %s (%s) and all associated clips, tasks, and buffers.", streamer_name, streamer_id)
     return del_res.rowcount > 0
 
@@ -289,7 +351,7 @@ async def delete_streamer(db: AsyncSession, user_id: str, streamer_id: str) -> b
 async def toggle_streamer(db: AsyncSession, user_id: str, streamer_id: str, is_active: bool) -> bool:
     """Toggle active monitoring for a streamer (Active vs Paused)."""
     if not is_active:
-        stop_buffer_recording(streamer_id)
+        stop_buffer_recording(streamer_id, purge_files=True)
         for bdir in (BUFFER_DIR / streamer_id, Path("uploads/live_buffers") / streamer_id):
             if bdir.exists():
                 shutil.rmtree(bdir, ignore_errors=True)
@@ -354,3 +416,59 @@ async def get_streamer_clips(db: AsyncSession, streamer_id: str) -> List[Dict[st
         }
         for r in rows
     ]
+
+
+async def delete_clip(db: AsyncSession, user_id: str, clip_id: str) -> bool:
+    """Delete a single generated clip from disk and Postgres (tasks + generated_clips + events)."""
+    res = await db.execute(
+        text("""
+            SELECT c.id, c.task_id, c.file_path, c.workflow_meta
+            FROM generated_clips c
+            JOIN tasks t ON c.task_id = t.id
+            WHERE c.id = :clip_id AND t.user_id = :user_id
+        """),
+        {"clip_id": clip_id, "user_id": user_id},
+    )
+    row = res.fetchone()
+    if not row:
+        return False
+
+    paths_to_remove = set()
+    if row.file_path:
+        p = Path(row.file_path)
+        paths_to_remove.add(p)
+        for ext in ["_thumb.jpg", "_thumb_16x9.jpg", ".ass", ".srt"]:
+            paths_to_remove.add(p.parent / f"{p.stem}{ext}")
+
+    wf_meta = row.workflow_meta
+    if isinstance(wf_meta, str) and wf_meta.strip():
+        try:
+            import json
+            wf_meta = json.loads(wf_meta)
+        except Exception:
+            wf_meta = {}
+    if isinstance(wf_meta, dict) and wf_meta.get("thumbnail_path"):
+        paths_to_remove.add(Path(wf_meta["thumbnail_path"]))
+
+    for p in paths_to_remove:
+        try:
+            if p.exists():
+                p.unlink(missing_ok=True)
+        except Exception as err:
+            logger.warning("Failed deleting clip file %s: %s", p, err)
+
+    await db.execute(
+        text("DELETE FROM live_stream_events WHERE clip_id = :clip_id"),
+        {"clip_id": clip_id},
+    )
+    await db.execute(
+        text("UPDATE tasks SET generated_clips_ids = array_remove(COALESCE(generated_clips_ids, '{}'), :clip_id) WHERE id = :task_id"),
+        {"clip_id": clip_id, "task_id": str(row.task_id)},
+    )
+    del_res = await db.execute(
+        text("DELETE FROM generated_clips WHERE id = :clip_id"),
+        {"clip_id": clip_id},
+    )
+    await db.commit()
+    logger.info("Deleted clip %s (task %s) from disk and DB.", clip_id, row.task_id)
+    return del_res.rowcount > 0

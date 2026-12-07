@@ -296,6 +296,24 @@ class VideoService:
                     hook_score,
                     reduced,
                 )
+
+            # Calibrate virality_score with empirical 66-Short script rubric
+            try:
+                from src.utils.script_virality_scorer import score_clip_script
+                seg_text = str(segment.get("text") or "")
+                seg_dur = max(1.0, float(end - start))
+                if len(seg_text.split()) >= 12:
+                    sv = score_clip_script(
+                        transcript=seg_text,
+                        duration_seconds=seg_dur,
+                        title=str(segment.get("hook_title") or ""),
+                    )
+                    segment["script_virality"] = sv
+                    base_score = int(segment.get("virality_score") or 0)
+                    # Blend 70% AI narrative score + 30% empirical script score
+                    segment["virality_score"] = max(0, min(100, round(0.7 * base_score + 0.3 * sv["score"])))
+            except Exception:
+                pass
         if penalised:
             # Analysis output is already best-first; a stable sort only moves
             # the demoted clips.

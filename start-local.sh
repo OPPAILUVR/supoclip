@@ -101,6 +101,8 @@ pkill -f "src.workers.run_workers" 2>/dev/null || true
 pkill -f "src.workers.tasks" 2>/dev/null || true
 pkill -f "src.workers.cron_worker" 2>/dev/null || true
 pkill -f "src.workers.ai_worker" 2>/dev/null || true
+pkill -f "src.workers.live_stream_worker" 2>/dev/null || true
+pkill -f "src.workers.youtube_upload_worker" 2>/dev/null || true
 lsof -ti :3107 | xargs kill -9 2>/dev/null || true
 lsof -ti :8000 | xargs kill -9 2>/dev/null || true
 sleep 1
@@ -125,6 +127,11 @@ echo -e "${YELLOW}--> Starting Live Stream Monitor Worker ...${NC}"
 nohup .venv/bin/python -m src.workers.live_stream_worker </dev/null > "$DIR/logs/live-worker.log" 2>&1 &
 LIVE_WORKER_PID=$!
 disown $LIVE_WORKER_PID 2>/dev/null || true
+
+echo -e "${YELLOW}--> Starting YouTube Upload Worker ...${NC}"
+nohup .venv/bin/python -m src.workers.youtube_upload_worker </dev/null > "$DIR/logs/youtube-upload-worker.log" 2>&1 &
+YOUTUBE_WORKER_PID=$!
+disown $YOUTUBE_WORKER_PID 2>/dev/null || true
 
 echo -e "${YELLOW}--> Starting Frontend on http://localhost:3107 ...${NC}"
 cd "$DIR/frontend"
@@ -162,6 +169,7 @@ echo "$BACKEND_PID" > "$DIR/.local_pids"
 echo "$WORKER_PID" >> "$DIR/.local_pids"
 echo "$AI_WORKER_PID" >> "$DIR/.local_pids"
 echo "$LIVE_WORKER_PID" >> "$DIR/.local_pids"
+echo "$YOUTUBE_WORKER_PID" >> "$DIR/.local_pids"
 echo "$FRONTEND_PID" >> "$DIR/.local_pids"
 
 # Wait 3 seconds to verify processes started
@@ -178,7 +186,7 @@ echo -e "==============================================\n"
 
 cleanup() {
     echo -e "\n${YELLOW}Stopping SupoClip processes...${NC}"
-    kill $BACKEND_PID $WORKER_PID $AI_WORKER_PID $FRONTEND_PID 2>/dev/null || true
+    kill $BACKEND_PID $WORKER_PID $AI_WORKER_PID $LIVE_WORKER_PID $YOUTUBE_WORKER_PID $FRONTEND_PID 2>/dev/null || true
     rm -f "$DIR/.local_pids"
     echo -e "${GREEN}Stopped.${NC}"
     exit 0

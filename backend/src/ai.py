@@ -583,7 +583,7 @@ class AntigravityDirectModel(Model):
                         entry = json.loads(line)
                     except json.JSONDecodeError:
                         continue
-                    if entry.get("source") == "MODEL" and entry.get("status") == "DONE":
+                    if entry.get("source") == "MODEL" and entry.get("status") == "DONE" and str(entry.get("content", "")).strip():
                         # If active_file was compact transcript and field was truncated, read full if available
                         if entry.get("truncated_fields") and "content" in entry["truncated_fields"] and transcript_full_path.exists():
                             try:
@@ -596,6 +596,8 @@ class AntigravityDirectModel(Model):
                             except Exception:
                                 pass
                         content = entry.get("content", "")
+                        if ("JSON" in combined_prompt or "json" in combined_prompt) and ("{" not in content and "[" not in content):
+                            continue
                         fence_match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", content)
                         if fence_match:
                             content = fence_match.group(1).strip()

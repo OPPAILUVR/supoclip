@@ -212,7 +212,7 @@ def probe_live_status(platform: str, channel_url: str) -> Dict[str, Any]:
             return {"is_live": False}
     except Exception as exc:
         err_str = str(exc).lower()
-        if "not currently live" in err_str or "offline" in err_str or "no video" in err_str:
+        if "not currently live" in err_str or "is offline" in err_str or "channel is offline" in err_str:
             return {"is_live": False}
-        logger.debug("yt-dlp live probe failed for %s (%s): %s", clean_url, platform, exc)
+        logger.warning("yt-dlp live probe failed for %s (%s): %s", clean_url, platform, exc)
         return {"is_live": False, "error": str(exc)}

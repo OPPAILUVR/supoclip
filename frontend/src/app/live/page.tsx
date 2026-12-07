@@ -8,6 +8,7 @@ import { StreamerCard } from "@/components/live/StreamerCard";
 import { LiveClipsFeed } from "@/components/live/LiveClipsFeed";
 import {
   createStreamer,
+  deleteClipApi,
   deleteStreamerApi,
   fetchStreamerClips,
   fetchStreamers,
@@ -154,6 +155,22 @@ export default function LiveStreamPage() {
     }
   };
 
+  const handleDeleteClip = async (clipId: string) => {
+    if (!confirm("Delete this clip permanently from SupoClip and disk?")) return;
+    setClips((prev) => prev.filter((c) => c.id !== clipId));
+    try {
+      const ok = await deleteClipApi(clipId);
+      if (!ok) {
+        await loadClips(selectedStreamer, false);
+      } else {
+        await loadStreamers();
+      }
+    } catch (e) {
+      console.error("Failed to delete clip:", e);
+      await loadClips(selectedStreamer, false);
+    }
+  };
+
   return (
     <AppShell>
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -246,6 +263,7 @@ export default function LiveStreamPage() {
           minScoreFilter={minScoreFilter}
           onChangeMinScoreFilter={setMinScoreFilter}
           totalClipCount={totalClipCount}
+          onDeleteClip={handleDeleteClip}
         />
       </div>
     </AppShell>

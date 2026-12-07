@@ -70,7 +70,19 @@ def build_corner_40_60_filter(
     bottom_h = OUT_H - top_h  # 1160
 
     is_left = webcam["cx"] < width / 2
+    obs_inner_x = webcam.get("obs_inner_x")
+    obs_w = (
+        int(obs_inner_x) if (obs_inner_x is not None and is_left)
+        else int(width - obs_inner_x) if (obs_inner_x is not None and not is_left)
+        else None
+    )
+    if obs_w is not None and not (width * 0.14 <= obs_w <= width * 0.36):
+        obs_w = None
+
     crop_cam_w = round_to_even(int(min(width * 0.35, max(webcam["w"] * 3.5, width * 0.203))))
+    if obs_w is not None:
+        min_face_cam_w = round_to_even(int(max(webcam["w"] * 2.4, width * 0.18)))
+        crop_cam_w = round_to_even(int(min(crop_cam_w, max(min_face_cam_w, obs_w))))
     crop_cam_h = round_to_even(int(crop_cam_w * top_h / OUT_W))
 
     cam_x = 0 if is_left else max(0, width - crop_cam_w)
@@ -86,18 +98,32 @@ def build_corner_40_60_filter(
     cam_x = clamp_even(cam_x, 0, width - crop_cam_w)
     cam_y = clamp_even(cam_y, 0, height - crop_cam_h)
 
-    game_h = height
-    game_w = round_to_even(int(game_h * OUT_W / bottom_h))
+    game_w = round_to_even(int(width * 0.60))
+    game_h = round_to_even(min(height, int(game_w * bottom_h / OUT_W)))
+    game_y = clamp_even((height - game_h) // 2, 0, height - game_h)
+    # Clear the measured OBS webcam box so corner mics/borders don't leak into the bottom pane.
+    clear_right = max(cam_x + crop_cam_w + 10, (obs_w + 4) if (is_left and obs_w is not None) else 0)
+    clear_left = min(cam_x - game_w - 10, (width - obs_w - game_w - 4) if (not is_left and obs_w is not None) else width)
     if is_left:
-        game_x = clamp_even(max(cam_x + crop_cam_w + 10, (width - game_w) // 2), 0, width - game_w)
+        game_x = clamp_even(max(clear_right, (width - game_w) // 2), 0, width - game_w)
     else:
-        game_x = clamp_even(min(cam_x - game_w - 10, (width - game_w) // 2), 0, width - game_w)
+        game_x = clamp_even(min(clear_left, (width - game_w) // 2), 0, width - game_w)
+    # Shift bottom clip 3% more to the left on screen (crop window 7% left instead of 10% left).
+    game_x = clamp_even(game_x - int(game_w * 0.07), 0, width - game_w)
+
+    # Shift top facecam 15% to the left without black bars (scale 1.15x and crop from x=162).
+    top_scale_w = round_to_even(int(OUT_W * 1.15))
+    top_scale_h = round_to_even(int(top_h * 1.15))
+    top_crop_x = round_to_even(top_scale_w - OUT_W)
+    top_crop_y = round_to_even((top_scale_h - top_h) // 2)
 
     video_filter = (
         f"[0:v]split=2[camsrc][gamesrc];"
         f"[camsrc]crop={crop_cam_w}:{crop_cam_h}:{cam_x}:{cam_y},"
-        f"scale={OUT_W}:{top_h}:flags=lanczos,unsharp=lx=3:ly=3:la=0.6,setsar=1[top];"
-        f"[gamesrc]crop={game_w}:{game_h}:{game_x}:0,"
+        f"scale={top_scale_w}:{top_scale_h}:flags=lanczos,"
+        f"crop={OUT_W}:{top_h}:{top_crop_x}:{top_crop_y},"
+        f"unsharp=lx=3:ly=3:la=0.6,setsar=1[top];"
+        f"[gamesrc]crop={game_w}:{game_h}:{game_x}:{game_y},"
         f"scale={OUT_W}:{bottom_h}:flags=lanczos,setsar=1[bottom];"
         f"[top][bottom]vstack=inputs=2[vout]"
     )
@@ -156,15 +182,23 @@ def build_deterministic_40_60_fallback(
     cam_x = 0 if corner == "top_left" else (src_w - cam_w)
     cam_y = clamp_even(int(src_h * 0.03), 0, src_h - cam_h)
 
-    game_h = src_h
-    game_w = round_to_even(int(game_h * OUT_W / bottom_h))
-    game_x = clamp_even((src_w - game_w) // 2, 0, src_w - game_w)
+    game_w = round_to_even(int(src_w * 0.60))
+    game_h = round_to_even(min(src_h, int(game_w * bottom_h / OUT_W)))
+    game_y = clamp_even((src_h - game_h) // 2, 0, src_h - game_h)
+    game_x = clamp_even((src_w - game_w) // 2 - int(game_w * 0.05), 0, src_w - game_w)
+
+    top_scale_w = round_to_even(int(OUT_W * 1.15))
+    top_scale_h = round_to_even(int(top_h * 1.15))
+    top_crop_x = round_to_even(top_scale_w - OUT_W)
+    top_crop_y = round_to_even((top_scale_h - top_h) // 2)
 
     video_filter = (
         f"[0:v]split=2[camsrc][gamesrc];"
         f"[camsrc]crop={cam_w}:{cam_h}:{cam_x}:{cam_y},"
-        f"scale={OUT_W}:{top_h}:flags=lanczos,unsharp=lx=3:ly=3:la=0.6,setsar=1[top];"
-        f"[gamesrc]crop={game_w}:{game_h}:{game_x}:0,"
+        f"scale={top_scale_w}:{top_scale_h}:flags=lanczos,"
+        f"crop={OUT_W}:{top_h}:{top_crop_x}:{top_crop_y},"
+        f"unsharp=lx=3:ly=3:la=0.6,setsar=1[top];"
+        f"[gamesrc]crop={game_w}:{game_h}:{game_x}:{game_y},"
         f"scale={OUT_W}:{bottom_h}:flags=lanczos,setsar=1[bottom];"
         f"[top][bottom]vstack=inputs=2[vout]"
     )

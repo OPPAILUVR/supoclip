@@ -20,6 +20,7 @@ from .cookies_and_probe import (
 from .moment_evaluator import evaluate_buffer_for_moments
 from .streamer_repository import (
     add_streamer,
+    delete_clip,
     delete_streamer,
     get_streamer_clips,
     list_streamers,
@@ -49,6 +50,7 @@ class LiveStreamService:
     list_streamers = staticmethod(list_streamers)
     update_streamer_format = staticmethod(update_streamer_format)
     delete_streamer = staticmethod(delete_streamer)
+    delete_clip = staticmethod(delete_clip)
     toggle_streamer = staticmethod(toggle_streamer)
     record_event = staticmethod(record_event)
     get_streamer_clips = staticmethod(get_streamer_clips)

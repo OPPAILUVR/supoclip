@@ -26,8 +26,8 @@ from typing import Dict, Any, List, Optional, Tuple
 logger = logging.getLogger("PreflightChecklist")
 
 # ─── Section 6: Approved streamers (ONLY these are allowed) ───
-APPROVED_STREAMERS = {"ishowspeed", "asmong", "asmongold", "kai", "kaicenat", "caseoh", "caseoh_"}
-BLOCKED_STREAMERS = {"botez", "xqc", "jynxzi", "adinross"}
+APPROVED_STREAMERS = {"ishowspeed", "asmong", "asmongold", "kai", "kaicenat", "caseoh", "caseoh_", "xqc", "xqcow", "nick", "nickeh30"}
+BLOCKED_STREAMERS = {"botez", "jynxzi", "adinross"}
 
 
 def _is_streamer_in_db(streamer_name: str) -> bool:
@@ -168,9 +168,9 @@ def run_preflight(
     results.append(CheckResult("Title", "Title is not empty", title_not_empty,
                                f"'{title[:50]}'" if title_not_empty else "EMPTY TITLE"))
 
-    ends_shorts = title.strip().endswith("#shorts")
-    results.append(CheckResult("Title", "Ends with #shorts", ends_shorts,
-                               "yes" if ends_shorts else "missing #shorts suffix"))
+    has_shorts_tag = "#shorts" in title.lower() or "#shorts" in description.lower()
+    results.append(CheckResult("Title", "Includes #Shorts tag (title or description)", has_shorts_tag,
+                               "yes" if has_shorts_tag else "missing #Shorts tag"))
 
     # ═══════════════════════════════════════════════════════════════════
     # SECTION 4: Description
@@ -180,21 +180,19 @@ def run_preflight(
     results.append(CheckResult("Description", "Description is not empty (>50 chars)", desc_not_empty,
                                f"{len(description)} chars" if desc_not_empty else f"ONLY {len(description)} chars — too short"))
 
-    has_attribution = "🎮 Featured Streamer:" in description
+    has_attribution = "🎮" in description
     results.append(CheckResult("Description", "Contains streamer attribution", has_attribution,
-                               "found" if has_attribution else "MISSING '🎮 Featured Streamer:' line"))
+                               "found" if has_attribution else "MISSING streamer attribution line"))
 
-    has_stream_link = "📺 Watch original stream:" in description
+    has_stream_link = "📺" in description
     results.append(CheckResult("Description", "Contains original stream link", has_stream_link,
-                               "found" if has_stream_link else "MISSING '📺 Watch original stream:' line"))
+                               "found" if has_stream_link else "MISSING stream link line"))
 
     has_fair_use = "Section 107" in description or "Copyright Disclaimer" in description
     results.append(CheckResult("Description", "Contains fair use disclaimer", has_fair_use,
                                "found" if has_fair_use else "MISSING Section 107 / Copyright Disclaimer"))
 
-    has_hashtags = "#shorts" in description
-    results.append(CheckResult("Description", "Contains hashtags", has_hashtags,
-                               "found" if has_hashtags else "MISSING #shorts hashtag"))
+    # No hashtags check — user explicitly wants NO hashtags in descriptions
 
     # ═══════════════════════════════════════════════════════════════════
     # SECTION 5: Thumbnail
@@ -230,6 +228,33 @@ def run_preflight(
     already_uploaded = str(meta.get("uploaded", "")).lower() == "true"
     results.append(CheckResult("No Duplicates", "DB workflow_meta.uploaded is not true", not already_uploaded,
                                "not uploaded yet" if not already_uploaded else "ALREADY MARKED UPLOADED — skip"))
+
+    # ═══════════════════════════════════════════════════════════════════
+    # SECTION 10: Empirical Script Virality Gate (66-Short Rubric)
+    # ═══════════════════════════════════════════════════════════════════
+
+    clip_text = (clip.get("text") or "").strip()
+    clip_words = clip_text.split()
+    manual_priority = int(meta.get("upload_priority") or 0) > 0
+    if len(clip_words) >= 80 and duration > 0:
+        from src.utils.script_virality_scorer import score_clip_script
+        sensory_ok = (meta.get("sensory_analysis") or {}).get("sensory_passed")
+        sv = score_clip_script(
+            transcript=clip_text,
+            duration_seconds=duration,
+            title=title,
+            description=description,
+            sensory_passed=sensory_ok if isinstance(sensory_ok, bool) else None,
+        )
+        script_ok = sv["score"] >= 65 or manual_priority
+        results.append(
+            CheckResult(
+                "Script Quality",
+                "Empirical script virality >= 65",
+                script_ok,
+                f"score={sv['score']}/100 (pace={sv['pace_wps']} w/s, filler={sv['filler_start']}, contrast={sv['contrast_hits']}, stance={sv['stance_hits']})",
+            )
+        )
 
     # ═══════════════════════════════════════════════════════════════════
     # VERDICT

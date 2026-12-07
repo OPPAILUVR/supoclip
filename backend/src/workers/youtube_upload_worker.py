@@ -19,6 +19,8 @@ import sys
 import os
 import time
 import random
+import re
+import subprocess
 import asyncio
 import logging
 from pathlib import Path
@@ -37,6 +39,7 @@ from src.utils.video_metadata import (
     strip_and_embed_video_metadata,
     get_streamer_tags,
     build_viral_youtube_description,
+    format_clean_youtube_title,
 )
 from src.services.thumbnail_generator import generate_viral_thumbnail
 from src.utils.upload_preflight_checklist import run_preflight, log_checklist_results, APPROVED_STREAMERS, BLOCKED_STREAMERS
@@ -58,7 +61,7 @@ DB_URL = os.environ.get("DATABASE_URL", "postgresql+asyncpg://luv@localhost:5432
 # Timezone for audience optimization (US East / North America)
 EST_TZ = ZoneInfo("America/New_York")
 
-# The 3 Peak Slots (2 videos each = 6 videos/day)
+# The 3 Peak Slots (1 video each = 3 videos/day)
 UPLOAD_SLOTS = [
     {
         "id": "slot_1",
@@ -72,14 +75,14 @@ UPLOAD_SLOTS = [
         "name": "Slot 2 (Midday / Lunch)",
         "start": dtime(13, 0),
         "end": dtime(14, 30),
-        "target_count": 2,
+        "target_count": 1,
     },
     {
         "id": "slot_3",
         "name": "Slot 3 (Dual-Coast Prime Night)",
         "start": dtime(22, 0),
         "end": dtime(23, 30),
-        "target_count": 2,
+        "target_count": 1,
     },
 ]
 
@@ -173,19 +176,59 @@ class YouTubeUploadWorker:
         import json
 
         async with self.engine.connect() as conn:
+            active_res = await conn.execute(
+                text("SELECT LOWER(name), LOWER(COALESCE(channel_handle, '')) FROM live_streamers WHERE is_active = true")
+            )
+            db_active_streamers = set()
+            for r in active_res.fetchall():
+                if r[0]:
+                    db_active_streamers.add(r[0].strip())
+                if r[1]:
+                    db_active_streamers.add(r[1].strip().lstrip("@"))
+
             res = await conn.execute(
                 text("""
                     SELECT id, filename, file_path, virality_score, hook_title, workflow_meta, text, reasoning
                     FROM generated_clips
                     WHERE (workflow_meta->>'uploaded' IS NULL OR workflow_meta->>'uploaded' = 'false')
                       AND (workflow_meta->>'preflight_blocked' IS NULL OR workflow_meta->>'preflight_blocked' != 'true')
-                    ORDER BY virality_score DESC NULLS LAST, created_at DESC
+                      AND (workflow_meta->>'duplicate_skipped' IS NULL OR workflow_meta->>'duplicate_skipped' != 'true')
+                    ORDER BY COALESCE((workflow_meta->>'upload_priority')::int, 0) DESC, virality_score DESC NULLS LAST, created_at DESC
                     LIMIT 30;
                 """)
             )
             rows = res.fetchall()
             if not rows:
                 return None
+
+            # Build normalized set of already-uploaded titles (DB + live YouTube channel)
+            def _norm_title(t: str) -> str:
+                return re.sub(r"[^a-z0-9]+", " ", (t or "").lower().replace("#shorts", "")).strip()
+
+            uploaded_titles_norm: set[str] = set()
+            up_res = await conn.execute(
+                text("SELECT hook_title FROM generated_clips WHERE workflow_meta->>'uploaded' = 'true' AND hook_title IS NOT NULL")
+            )
+            for ur in up_res.fetchall():
+                if ur[0]:
+                    uploaded_titles_norm.add(_norm_title(ur[0]))
+            try:
+                ytdlp_bin = BACKEND_DIR / ".venv" / "bin" / "yt-dlp"
+                yt_cmd = str(ytdlp_bin) if ytdlp_bin.exists() else "yt-dlp"
+                yt_out = subprocess.run(
+                    [yt_cmd, "--flat-playlist", "--playlist-end", "100", "--dump-json", "--no-warnings", "https://www.youtube.com/@ASMONDADDY/shorts"],
+                    capture_output=True, text=True, timeout=20,
+                )
+                for yline in yt_out.stdout.splitlines():
+                    if yline.strip():
+                        try:
+                            yt_title = json.loads(yline).get("title") or ""
+                            if yt_title:
+                                uploaded_titles_norm.add(_norm_title(yt_title))
+                        except Exception:
+                            pass
+            except Exception as yt_chk_err:
+                logger.debug("Live YouTube title check fallback: %s", yt_chk_err)
 
             valid_candidates = []
             for row in rows:
@@ -195,10 +238,13 @@ class YouTubeUploadWorker:
                         wf = json.loads(wf)
                     except Exception:
                         wf = {}
+                if _norm_title(row[4] or "") in uploaded_titles_norm:
+                    logger.info("⏭️ Skipping duplicate clip already on YouTube/uploaded: '%s'", row[4] or row[1])
+                    continue
                 streamer = (wf.get("streamer") or "unknown").lower().strip()
                 if streamer in BLOCKED_STREAMERS:
                     continue
-                if streamer not in APPROVED_STREAMERS:
+                if streamer not in APPROVED_STREAMERS and streamer not in db_active_streamers:
                     continue
 
                 raw_path = row[2]
@@ -210,11 +256,25 @@ class YouTubeUploadWorker:
                 if not fp.exists():
                     continue
 
+                try:
+                    prio = int(wf.get("upload_priority") or 0)
+                except (TypeError, ValueError):
+                    prio = 0
+
+                if prio <= 0 and self._is_gameplay_clip(wf, row[4] or "", row[7] or "", row[6] or ""):
+                    logger.info(
+                        "🎮 Skipping gameplay clip from auto-upload (score=%s): '%s'",
+                        row[3] or 0,
+                        row[4] or row[1],
+                    )
+                    continue
+
                 valid_candidates.append({
                     "id": row[0],
                     "filename": row[1],
                     "file_path": fp,
                     "virality_score": row[3] or 0,
+                    "upload_priority": prio,
                     "title": row[4],
                     "workflow_meta": wf,
                     "text": row[6] or "",
@@ -224,6 +284,16 @@ class YouTubeUploadWorker:
 
             if not valid_candidates:
                 return None
+
+            # Explicit user/manual upload_priority bypasses virality & interleaving sorting.
+            if valid_candidates[0]["upload_priority"] > 0:
+                logger.info(
+                    "📌 Prioritized upload selected: '%s' (priority=%d, score=%d)",
+                    valid_candidates[0]["title"],
+                    valid_candidates[0]["upload_priority"],
+                    valid_candidates[0]["virality_score"],
+                )
+                return valid_candidates[0]
 
             # Streamer interleaving: if top score is Asmon, and we just uploaded Asmon,
             # but there's a CaseOh or Speed clip within 5 points, alternate!
@@ -246,12 +316,43 @@ class YouTubeUploadWorker:
 
             return valid_candidates[0]
 
+    @staticmethod
+    def _is_gameplay_clip(wf: Dict[str, Any], title: str, reasoning: str, text_hook: str) -> bool:
+        """Returns True if the clip is tagged or identified as active gameplay."""
+        if wf.get("is_gameplay") is True:
+            return True
+        combined = " ".join([
+            str(wf.get("action_archetype") or ""),
+            title,
+            reasoning,
+            text_hook,
+        ]).lower()
+        gameplay_markers = (
+            "gameplay",
+            "playing a game",
+            "playing game",
+            "video game",
+            "in-game",
+            "playing gta",
+            "playing fortnite",
+            "playing minecraft",
+            "playing roblox",
+            "playing fifa",
+            "playing ea fc",
+            "playing valorant",
+            "playing elden ring",
+            "playing call of duty",
+            "playing warzone",
+        )
+        return any(marker in combined for marker in gameplay_markers)
+
     async def mark_clip_status(self, clip_id: str, uploaded: bool, meta: Dict[str, Any]) -> None:
         """Updates PostgreSQL clip workflow metadata."""
         import json
         meta_update = {
             "uploaded": uploaded,
             "last_upload_attempt_at": datetime.now(timezone.utc).isoformat(),
+            **({"upload_priority": 0} if uploaded else {}),
             **meta,
         }
         async with self.engine.begin() as conn:
@@ -292,9 +393,8 @@ class YouTubeUploadWorker:
             return False
 
         streamer_name = clip.get("workflow_meta", {}).get("streamer") or "Streamer"
-        title = clip.get("title") or f"{streamer_name} Viral Stream Moment"
-        if not title.endswith("#shorts"):
-            title = f"{title} #shorts"
+        raw_title = clip.get("title") or f"{streamer_name} Viral Stream Moment"
+        title = format_clean_youtube_title(raw_title, streamer_name)
 
         logger.info(
             "🚀 Starting upload for [%s score] '%s' (Streamer: %s, Slot: %s)...",
@@ -407,16 +507,7 @@ class YouTubeUploadWorker:
                     self.last_uploaded_streamer = streamer.lower()
                     logger.info("Updated last uploaded streamer: %s", self.last_uploaded_streamer)
 
-                # Automatically prune local video & thumbnail files once verified Public
-                try:
-                    if file_path.exists():
-                        file_path.unlink(missing_ok=True)
-                    if thumb_path and Path(thumb_path).exists():
-                        Path(thumb_path).unlink(missing_ok=True)
-                    logger.info("🗑️ Pruned local files for published clip '%s'.", title[:30])
-                except Exception as prune_err:
-                    logger.debug("Notice pruning published clip files: %s", prune_err)
-
+                # Keep local video & thumbnail files playable in UI (48-hour retention handles cleanup later)
                 return True
             else:
                 err_msg = str(res.get("error", "upload_incomplete_or_not_public"))

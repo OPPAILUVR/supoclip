@@ -59,3 +59,12 @@ export async function deleteStreamerApi(streamerId: string): Promise<boolean> {
   }
   return true;
 }
+
+export async function deleteClipApi(clipId: string): Promise<boolean> {
+  const res = await fetch(`/api/live-streamers/clips/${clipId}`, { method: "DELETE" });
+  if (!res.ok) {
+    console.error("Delete clip request failed on server");
+    return false;
+  }
+  return true;
+}

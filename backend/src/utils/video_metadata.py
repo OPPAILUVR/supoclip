@@ -13,12 +13,14 @@ STREAMER_TAGS = {
     "ishowspeed": ["#speed", "#speedlive", "#speedclips", "#speedrage"],
     "botez": ["#botez", "#botezlive", "#botezsisters", "#alexandrabotez", "#andreabotez"],
     "xqc": ["#xqc", "#xqcow", "#xqcclips", "#xqcreacts", "#xqcdrama", "#juicer"],
-    "asmongold": ["#asmongold", "#zackrawrr", "#asmon", "#asmonreacts", "#asmongoldclips"],
-    "asmong": ["#asmongold", "#zackrawrr", "#asmon", "#asmonreacts", "#asmongoldclips"],
+    "asmongold": ["#asmongold", "#asmongoldclips", "#asmongoldclip", "#zackrawrr", "#asmon", "#twitch", "#livestream", "#fyp"],
+    "asmong": ["#asmongold", "#asmongoldclips", "#asmongoldclip", "#zackrawrr", "#asmon", "#twitch", "#livestream", "#fyp"],
     "adin": ["#adinross", "#adin", "#adinlive", "#adinclips"],
     "kai": ["#kaicenat", "#kai", "#kaiclips", "#mafiathon", "#amp", "#kaicenatrage"],
     "caseoh": ["#caseoh", "#caseohgames", "#caseohclips", "#caseohrage", "#caseohfunny"],
     "caseoh_": ["#caseoh", "#caseohgames", "#caseohclips", "#caseohrage", "#caseohfunny"],
+    "nick": ["#nickeh30", "#nick", "#nickeh30clips", "#gta6", "#twitchclips"],
+    "nickeh30": ["#nickeh30", "#nick", "#nickeh30clips", "#gta6", "#twitchclips"],
 }
 
 STREAMER_PROFILES = {
@@ -88,6 +90,18 @@ STREAMER_PROFILES = {
         "youtube": "@IShowSpeed",
         "url": "https://www.youtube.com/@IShowSpeed"
     },
+    "nick": {
+        "display_name": "Nick Eh 30",
+        "handle": "@nickeh30",
+        "youtube": "@NickEh30",
+        "url": "https://www.twitch.tv/nickeh30"
+    },
+    "nickeh30": {
+        "display_name": "Nick Eh 30",
+        "handle": "@nickeh30",
+        "youtube": "@NickEh30",
+        "url": "https://www.twitch.tv/nickeh30"
+    },
     "speed": {
         "display_name": "IShowSpeed",
         "handle": "@IShowSpeed",
@@ -121,6 +135,91 @@ def get_streamer_profile(
         "url": url
     }
 
+_TITLE_PROPER_NAMES = {
+    "asmong": "Asmongold",
+    "asmongold": "Asmongold",
+    "zackrawrr": "Asmongold",
+    "nick": "Nick",
+    "nickeh30": "Nick Eh 30",
+    "xqc": "xQc",
+    "caseoh": "CaseOh",
+    "ohnepixel": "ohnePixel",
+    "ishowspeed": "IShowSpeed",
+    "kaicenat": "Kai Cenat",
+}
+
+_TOPIC_HASHTAGS = [
+    (("gta 6", "gta6", "gta vi", "rockstar"), "#GTA6"),
+    (("trump", "election", "voting", "uniparty", "politics", "senate", "governor"), "#Politics"),
+    (("nvidia", "jensen huang", "nvda", "ai ", "gpu"), "#Tech"),
+    (("csgo", "cs2", "skin", "crate", "gambl"), "#CS2"),
+    (("wow", "world of warcraft", "blizzard", "azeroth"), "#WoW"),
+    (("twitch", "kick", "stream", "chat"), "#Twitch"),
+    (("tiktok", "viral", "react"), "#Reaction"),
+]
+
+
+def format_clean_youtube_title(title: str, streamer_name: str = "") -> str:
+    """Normalizes streamer casing and removes trailing #shorts from visible YouTube titles."""
+    cleaned = re.sub(r"\s*#shorts\b", "", (title or "").strip(), flags=re.IGNORECASE).strip()
+    if not cleaned:
+        cleaned = f"{streamer_name or 'Streamer'} Stream Moment"
+
+    for raw, proper in _TITLE_PROPER_NAMES.items():
+        cleaned = re.sub(rf"\b{re.escape(raw)}\b", proper, cleaned, flags=re.IGNORECASE)
+
+    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
+    return cleaned[:95].rstrip()
+
+
+def _extract_clean_summary(title: str, streamer_name: str, hook_text: str, reasoning: str) -> str:
+    """Builds a natural 1-2 sentence context line from title + spoken quote (never internal AI reasoning)."""
+    prof = get_streamer_profile(streamer_name)
+    display = prof["display_name"].split(" (")[0]
+    clean_t = format_clean_youtube_title(title, streamer_name)
+
+    spoken = re.sub(r"\s+", " ", (hook_text or "").strip())
+    # Only include a short spoken quote if it looks like real speech (no timestamps/jargon)
+    if (
+        len(spoken.split()) >= 6
+        and not re.search(r"\b(intensity|ratio|kinetic|midpoint|retention|sensory|virality)\b", spoken, re.IGNORECASE)
+        and not re.search(r"\[\d{1,2}:\d{2}\]", spoken)
+    ):
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", spoken) if len(s.strip().split()) >= 4]
+        quote = (sentences[0] if sentences else spoken)[:140].rstrip(" ,;:-")
+        if quote and quote[-1] not in ".!?":
+            quote += "..."
+        return f'{display} reacts live on stream — {clean_t}. "{quote}"'
+
+    return f"{display} reacts live on stream: {clean_t}."
+
+
+def _build_targeted_hashtags(streamer_name: str, context_text: str) -> str:
+    """Selects 3-5 focused creator + topic hashtags ending with #Shorts."""
+    clean = re.sub(r"[^a-zA-Z0-9]", "", streamer_name or "").lower()
+    if "asmong" in clean or "zackrawrr" in clean:
+        tags = ["#asmongold", "#asmongoldclips", "#asmongoldclip", "#zackrawrr", "#asmon", "#moistcr1tikal", "#twitch", "#livestream", "#fyp"]
+    elif "nick" in clean:
+        tags = ["#NickEh30"]
+    else:
+        prof = get_streamer_profile(streamer_name)
+        handle_tag = "#" + re.sub(r"[^a-zA-Z0-9]", "", prof["display_name"].split(" (")[0])
+        tags = [handle_tag] if len(handle_tag) > 1 else []
+
+    lower_ctx = context_text.lower()
+    for keywords, hashtag in _TOPIC_HASHTAGS:
+        if hashtag not in tags and any(k in lower_ctx for k in keywords):
+            tags.append(hashtag)
+        if len(tags) >= 4:
+            break
+
+    if "#moistcr1tikal" not in tags:
+        tags.append("#moistcr1tikal")
+    if "#Shorts" not in tags:
+        tags.append("#Shorts")
+    return " ".join(tags[:10])
+
+
 def build_viral_youtube_description(
     title: str,
     streamer_name: str,
@@ -132,50 +231,44 @@ def build_viral_youtube_description(
     custom_tags: Optional[List[str]] = None
 ) -> str:
     """
-    Constructs a high-converting, viral YouTube description:
-    1. Click-compelling hook & curiosity teaser.
-    2. Direct streamer attribution and tagging (@handle & channel link).
-    3. Engagement call-to-action (likes, comments, subscribes).
-    4. Section 107 of the Copyright Act 1976 Fair Use Legal Disclaimer.
-    5. Content owner takedown & direct removal email contact.
-    6. Viral algorithm hashtags.
+    Constructs a semantic, high-CTR YouTube Shorts description:
+    1. Concise 1-2 sentence topic summary for YouTube's content classifier.
+    2. Streamer attribution with @handle and channel link.
+    3. Fair Use disclaimer with takedown email.
+    4. 3-5 focused creator + topic hashtags (including #Shorts).
     """
     prof = get_streamer_profile(streamer_name, channel_handle, channel_url)
-    tags = custom_tags or get_streamer_tags(streamer_name)
-    tags_str = " ".join(tags)
     email = takedown_email or DEFAULT_TAKEDOWN_EMAIL
+    clean_title = format_clean_youtube_title(title, streamer_name)
+    summary = _extract_clean_summary(clean_title, streamer_name, hook_text, reasoning)
+    hashtags = _build_targeted_hashtags(streamer_name, f"{clean_title} {summary} {hook_text}")
 
-    teaser = ""
-    if reasoning and len(reasoning) > 15:
-        clean_r = reasoning.replace("\n", " ").strip()
-        if not clean_r.endswith("."):
-            clean_r += "."
-        teaser = f"🔥 {clean_r}\n"
-    elif hook_text:
-        teaser = f"🔥 \"{hook_text}\"\n"
+    desc = f"""{summary}
 
-    clean_name = re.sub(r"[^a-zA-Z0-9]", "", prof.get("display_name", streamer_name)).lower()
-    streamer_tag = f"#{clean_name}" if clean_name else "#streamer"
-    hashtags = f"#shorts {streamer_tag} #gaming #viral #trending #fyp"
+🎮 {prof['display_name']} ({prof['handle']})
+📺 Watch: {prof['url']}
 
-    desc = f"""{title}
-
-{teaser}
-🎮 Featured Streamer: {prof['display_name']} ({prof['handle']})
-📺 Watch original stream: {prof['url']}
-⚡ Clipped live with SupoClip
-
----
-⚖️ Fair Use & Credit: Copyright Disclaimer Under Section 107 of the Copyright Act 1976. For removal: {email}
+Copyright Disclaimer Under Section 107 of the Copyright Act 1976. For removal: {email}
 
 {hashtags}"""
     return desc.strip()
 
 def get_streamer_tags(streamer_name: str) -> List[str]:
-    """
-    Returns empty list to guarantee clean, tag-free uploads and prevent YouTube spam soft-bans.
-    """
-    return []
+    """Return focused, high-CTR search tags proven on top competitor Shorts."""
+    clean = re.sub(r"[^a-zA-Z0-9]", "", streamer_name or "").lower()
+    if "asmong" in clean or "zackrawrr" in clean:
+        return [
+            "asmongold",
+            "asmongold clips",
+            "asmongold reacts",
+            "asmongold shorts",
+            "asmongold tv",
+            "zackrawrr",
+            "asmon",
+            "asmongold highlights",
+        ]
+    raw = STREAMER_TAGS.get(clean, [])
+    return [t.lstrip("#") for t in raw]
 
 def strip_and_embed_video_metadata(
     video_path: Path,
@@ -202,7 +295,9 @@ def strip_and_embed_video_metadata(
         "-c", "copy",
         "-metadata", f"title={title}",
         "-metadata", f"artist={streamer_name}",
-        "-metadata:s:v:0", "handler_name=SupoClip Engine",
+        "-metadata:s:v:0", "handler_name=asmongold",
+        "-metadata:s:v:0", "language=eng",
+        "-metadata:s:a:0", "language=eng",
         str(temp_out)
     ]
     

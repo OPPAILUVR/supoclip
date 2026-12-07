@@ -136,8 +136,8 @@
     }
   },
   "performance_feedback_loop": {
-    "last_audit_at": "2026-11-24T17:16:52.465966+00:00",
-    "total_audited_clips": 12,
+    "last_audit_at": "2026-12-07T05:53:47.117519+00:00",
+    "total_audited_clips": 182,
     "breakout_winners": [],
     "view_jail_30k_pool": [],
     "dead_zone_under_5k": [],
@@ -147,11 +147,11 @@
       "facial_reaction_weight": 0.2
     }
   },
-  "last_system_audit": "2026-11-24T17:16:46.084661+00:00",
-  "last_audit_status": "PASS",
+  "last_system_audit": "2026-12-07T05:53:40.821026+00:00",
+  "last_audit_status": "ATTENTION_REQUIRED",
   "audit_summary": {
-    "workers": true,
-    "storage_gb": 0.38,
+    "workers": false,
+    "storage_gb": 5.12,
     "drafts_in_studio": 0
   }
 }

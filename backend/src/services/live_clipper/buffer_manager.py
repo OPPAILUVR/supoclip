@@ -66,6 +66,10 @@ class ActiveLiveSession:
     last_analyzed_segment: int = 0
     analyzed_timestamps: set[str] = field(default_factory=set)
     last_clipped_time: float = 0.0
+    last_checked_chunk: Optional[str] = None
+    last_clipped_chunk: Optional[str] = None
+    reaction_start_chunk: Optional[str] = None
+    last_ai_call_time: float = 0.0
     clip_format: str = "40_60"
 
 
@@ -128,7 +132,7 @@ def start_buffer_recording(
 
         stream_buffer_dir = BUFFER_DIR / streamer_id
         stream_buffer_dir.mkdir(parents=True, exist_ok=True)
-        segment_template = str(stream_buffer_dir / "chunk_%04d.mp4")
+        segment_template = str(stream_buffer_dir / f"chunk_{int(time.time())}_%04d.mp4")
 
         if audio_url:
             cmd = [
@@ -189,11 +193,21 @@ def start_buffer_recording(
             clip_format=clip_format,
         )
         _active_sessions[streamer_id] = session
+        try:
+            from .chat_tracker import start_chat_tracker
+            start_chat_tracker(streamer_id, platform, stream_url, streamer_name)
+        except Exception as chat_err:
+            logger.debug("Chat tracker start notice: %s", chat_err)
         return session
 
 
-def stop_buffer_recording(streamer_id: str) -> None:
-    """Gracefully terminate buffer recording and purge temporary chunks."""
+def stop_buffer_recording(streamer_id: str, purge_files: bool = False) -> None:
+    """Gracefully terminate buffer recording. Keeps buffer chunks on disk unless purge_files=True."""
+    try:
+        from .chat_tracker import stop_chat_tracker
+        stop_chat_tracker(streamer_id)
+    except Exception:
+        pass
     with _sessions_lock:
         session = _active_sessions.pop(streamer_id, None)
         if session:
@@ -207,13 +221,14 @@ def stop_buffer_recording(streamer_id: str) -> None:
                         session.process.kill()
                     except Exception:
                         pass
-            if session.buffer_dir.exists():
+            if purge_files and session.buffer_dir.exists():
                 shutil.rmtree(session.buffer_dir, ignore_errors=True)
-            logger.info("Stopped live buffer recording and deleted buffer directory for streamer %s", streamer_id)
+            logger.info("Stopped live buffer recording for streamer %s (purge_files=%s)", streamer_id, purge_files)
 
-    for disk_buffer in (BUFFER_DIR / streamer_id, Path("uploads/live_buffers") / streamer_id):
-        if disk_buffer.exists():
-            shutil.rmtree(disk_buffer, ignore_errors=True)
+    if purge_files:
+        for disk_buffer in (BUFFER_DIR / streamer_id, Path("uploads/live_buffers") / streamer_id):
+            if disk_buffer.exists():
+                shutil.rmtree(disk_buffer, ignore_errors=True)
 
 
 def clean_analysis_artifacts(analysis_dir: Path) -> None:
@@ -230,7 +245,7 @@ def clean_analysis_artifacts(analysis_dir: Path) -> None:
 
 def purge_old_segments(buffer_dir: Path, max_segments: int = 10) -> List[Path]:
     """Maintain a rolling buffer window by keeping at most `max_segments` completed chunks."""
-    chunks = sorted(buffer_dir.glob("chunk_*.mp4"))
+    chunks = sorted(buffer_dir.glob("chunk_*.mp4"), key=lambda p: p.stat().st_mtime)
     if len(chunks) > max_segments + 1:
         excess = chunks[: len(chunks) - (max_segments + 1)]
         for old_chunk in excess:
@@ -238,7 +253,7 @@ def purge_old_segments(buffer_dir: Path, max_segments: int = 10) -> List[Path]:
                 old_chunk.unlink(missing_ok=True)
             except Exception as e:
                 logger.debug("Failed to purge old chunk %s: %s", old_chunk, e)
-    return sorted(buffer_dir.glob("chunk_*.mp4"))
+    return sorted(buffer_dir.glob("chunk_*.mp4"), key=lambda p: p.stat().st_mtime)
 
 
 def cleanup_orphaned_buffers(max_age_hours: int = 48) -> int:
@@ -248,20 +263,24 @@ def cleanup_orphaned_buffers(max_age_hours: int = 48) -> int:
     with _sessions_lock:
         active_ids = {s_id for s_id, s in _active_sessions.items() if s.is_running}
 
+    cutoff_ts = time.time() - (max_age_hours * 3600)
+
     if BUFFER_DIR.exists():
         for item in BUFFER_DIR.iterdir():
             if item.is_dir() and item.name not in active_ids:
                 try:
-                    dir_size = sum(f.stat().st_size for f in item.rglob("*") if f.is_file())
+                    files = [f for f in item.rglob("*") if f.is_file()]
+                    newest_mtime = max((f.stat().st_mtime for f in files), default=item.stat().st_mtime)
+                    if newest_mtime >= cutoff_ts:
+                        continue
+                    dir_size = sum(f.stat().st_size for f in files)
                     shutil.rmtree(item, ignore_errors=True)
                     freed_bytes += dir_size
-                    logger.info("Purged orphaned buffer directory: %s (freed %.1f MB)", item.name, dir_size / (1024 * 1024))
+                    logger.info("Purged expired (>%dh) buffer directory: %s (freed %.1f MB)", max_age_hours, item.name, dir_size / (1024 * 1024))
                 except Exception as e:
                     logger.warning("Could not purge orphaned buffer %s: %s", item, e)
 
     try:
-        max_age_seconds = max_age_hours * 3600
-        cutoff_ts = time.time() - max_age_seconds
         deleted_count = 0
 
         if CLIPS_DIR.exists():
@@ -312,6 +331,23 @@ async def cleanup_orphaned_buffers_async(max_age_hours: int = 48) -> int:
             await db.execute(text("DELETE FROM clip_exports WHERE created_at < :cutoff"), {"cutoff": cutoff_dt})
             await db.execute(text("DELETE FROM social_posts WHERE created_at < :cutoff"), {"cutoff": cutoff_dt})
             await db.execute(text("DELETE FROM generated_clips WHERE created_at < :cutoff"), {"cutoff": cutoff_dt})
+
+            # Also delete any generated_clips DB rows whose video file was deleted from disk.
+            clip_rows = (await db.execute(text("SELECT id, file_path FROM generated_clips"))).fetchall()
+            missing_ids = []
+            for row_id, raw_fp in clip_rows:
+                if not raw_fp:
+                    missing_ids.append(row_id)
+                    continue
+                fp = Path(raw_fp)
+                if not fp.is_absolute():
+                    fp = BACKEND_DIR / fp
+                if not fp.exists():
+                    missing_ids.append(row_id)
+            if missing_ids:
+                await db.execute(text("DELETE FROM generated_clips WHERE id = ANY(:ids)"), {"ids": missing_ids})
+                logger.info("Pruned %d orphaned generated_clips DB rows with missing files.", len(missing_ids))
+
             await db.execute(text("DELETE FROM task_processing_checkpoints WHERE updated_at < :cutoff"), {"cutoff": cutoff_dt})
             await db.execute(
                 text("DELETE FROM tasks WHERE created_at < :cutoff AND workflow = 'highlights'"),

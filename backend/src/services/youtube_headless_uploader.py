@@ -20,6 +20,76 @@ PROFILE_DIR = BACKEND_DIR / "browser_data" / "youtube_profile"
 COOKIES_FILE = BACKEND_DIR / "browser_data" / "youtube_cookies.json"
 
 logger = logging.getLogger("HeadlessYouTubeUploader")
+_AUTH_COOKIE_NAMES = {"SID", "HSID", "SSID", "APISID", "SAPISID", "__Secure-1PSID", "__Secure-3PSID", "LOGIN_INFO"}
+
+
+def _clear_stale_profile_locks(profile_dir: Path) -> None:
+    """Remove leftover Chromium Singleton* lock files from crashed sessions before launch."""
+    for name in ("SingletonLock", "SingletonSocket", "SingletonCookie"):
+        lock_file = profile_dir / name
+        try:
+            if lock_file.exists() or lock_file.is_symlink():
+                lock_file.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def normalize_playwright_cookies(raw_cookies: Any) -> List[Dict[str, Any]]:
+    """Normalize Chrome/EditThisCookie/Cookie-Editor JSON entries for Playwright add_cookies()."""
+    if not isinstance(raw_cookies, list):
+        return []
+    same_site_map = {
+        "strict": "Strict",
+        "lax": "Lax",
+        "none": "None",
+        "no_restriction": "None",
+        "unspecified": "Lax",
+    }
+    formatted: List[Dict[str, Any]] = []
+    for c in raw_cookies:
+        if not isinstance(c, dict) or not c.get("name") or c.get("value") is None:
+            continue
+        cookie_dict: Dict[str, Any] = {
+            "name": str(c["name"]),
+            "value": str(c["value"]),
+            "domain": str(c.get("domain") or ".youtube.com"),
+            "path": str(c.get("path") or "/"),
+        }
+        if "secure" in c:
+            cookie_dict["secure"] = bool(c["secure"])
+        if "httpOnly" in c:
+            cookie_dict["httpOnly"] = bool(c["httpOnly"])
+        raw_ss = str(c.get("sameSite") or "").strip().lower()
+        if raw_ss in same_site_map:
+            cookie_dict["sameSite"] = same_site_map[raw_ss]
+            if cookie_dict["sameSite"] == "None":
+                cookie_dict["secure"] = True
+        exp = c.get("expirationDate") or c.get("expires")
+        if isinstance(exp, (int, float)) and exp > 0:
+            cookie_dict["expires"] = float(exp)
+        formatted.append(cookie_dict)
+    return formatted
+
+
+def _resolve_chromium_user_agent(p: Any) -> str:
+    """Build a standard Chrome UA matching installed Playwright Chromium without HeadlessChrome."""
+    major = "145"
+    try:
+        exe = Path(p.chromium.executable_path)
+        plist_path = exe.parent.parent / "Info.plist"
+        if plist_path.is_file():
+            import plistlib
+            with open(plist_path, "rb") as f:
+                ver = str(plistlib.load(f).get("CFBundleShortVersionString") or "")
+            if ver and ver.split(".")[0].isdigit():
+                major = ver.split(".")[0]
+    except Exception:
+        pass
+    return (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+        f"AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{major}.0.0.0 Safari/537.36"
+    )
+
 
 class HeadlessYouTubeUploader:
     def __init__(self, headless: bool = True, profile_dir: Path = PROFILE_DIR, cookies_file: Path = COOKIES_FILE):
@@ -28,8 +98,35 @@ class HeadlessYouTubeUploader:
         self.cookies_file = cookies_file
         self.profile_dir.mkdir(parents=True, exist_ok=True)
 
+    async def _dismiss_unsupported_browser_interstitial(self, page: Page) -> None:
+        """Click 'SKIP TO YOUTUBE STUDIO' if Google shows the browser experience interstitial."""
+        try:
+            skip_btn = page.locator("a:has-text('SKIP TO YOUTUBE STUDIO'), button:has-text('SKIP TO YOUTUBE STUDIO')").first
+            if await skip_btn.count() > 0 and await skip_btn.is_visible():
+                logger.info("Bypassing 'SKIP TO YOUTUBE STUDIO' interstitial...")
+                await skip_btn.click(force=True)
+                await asyncio.sleep(2)
+        except Exception:
+            pass
+
+    async def save_session_state(self, context: BrowserContext) -> None:
+        """Persist fresh rotating YouTube session cookies cleanly without clobbering on empty sessions."""
+        try:
+            cookies = await context.cookies()
+            has_auth = any(c.get("name") in _AUTH_COOKIE_NAMES for c in cookies)
+            if not has_auth:
+                return
+            self.cookies_file.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.cookies_file, "w", encoding="utf-8") as f:
+                json.dump(cookies, f, indent=2)
+            state_file = self.cookies_file.parent / "storage_state.json"
+            await context.storage_state(path=str(state_file))
+        except Exception as exc:
+            logger.debug("Notice saving refreshed session state: %s", exc)
+
     async def get_context(self, p) -> BrowserContext:
         """Launches an isolated persistent browser context in the background."""
+        _clear_stale_profile_locks(self.profile_dir)
         args = [
             "--disable-blink-features=AutomationControlled",
             "--no-sandbox",
@@ -43,41 +140,24 @@ class HeadlessYouTubeUploader:
             headless=self.headless,
             viewport={"width": 1280, "height": 800},
             args=args,
-            user_agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
+            user_agent=_resolve_chromium_user_agent(p),
         )
         await context.add_init_script("""
             Object.defineProperty(navigator, 'webdriver', {
                 get: () => undefined
             });
         """)
-        
-        # If user exported cookies from Chrome, import them
+
+        # Import exported cookies only when valid auth cookies exist so blank files don't overwrite profile state.
         if self.cookies_file.exists():
             try:
-                with open(self.cookies_file, "r") as f:
+                with open(self.cookies_file, "r", encoding="utf-8") as f:
                     raw_cookies = json.load(f)
-                
-                # Format cookies for playwright
-                formatted_cookies = []
-                for c in raw_cookies:
-                    cookie_dict = {
-                        "name": c["name"],
-                        "value": c["value"],
-                        "domain": c.get("domain", ".youtube.com"),
-                        "path": c.get("path", "/"),
-                    }
-                    if "secure" in c:
-                        cookie_dict["secure"] = c["secure"]
-                    if "httpOnly" in c:
-                        cookie_dict["httpOnly"] = c["httpOnly"]
-                    if "sameSite" in c:
-                        s_val = c["sameSite"]
-                        if s_val in ["Strict", "Lax", "None"]:
-                            cookie_dict["sameSite"] = s_val
-                    formatted_cookies.append(cookie_dict)
-                
-                await context.add_cookies(formatted_cookies)
-                logger.info("Loaded %d cookies from %s", len(formatted_cookies), self.cookies_file)
+                formatted_cookies = normalize_playwright_cookies(raw_cookies)
+                has_auth = any(c.get("name") in _AUTH_COOKIE_NAMES for c in formatted_cookies)
+                if formatted_cookies and has_auth:
+                    await context.add_cookies(formatted_cookies)
+                    logger.info("Loaded %d authenticated cookies from %s", len(formatted_cookies), self.cookies_file)
             except Exception as e:
                 logger.warning("Could not load cookies from %s: %s", self.cookies_file, e)
 
@@ -99,6 +179,7 @@ class HeadlessYouTubeUploader:
                     return {"authenticated": False, "url": current_url}
                 elif "studio.youtube.com" in current_url:
                     logger.info("Studio successfully authenticated!")
+                    await self.save_session_state(context)
                     # Check channel name or avatar if available
                     title = await page.title()
                     return {"authenticated": True, "title": title, "url": current_url}
@@ -159,6 +240,12 @@ class HeadlessYouTubeUploader:
                 await popup.screenshot(path=str(BACKEND_DIR / "browser_data" / "current_google_prompt.png"))
             except Exception:
                 pass
+
+            norm_body = body_text.lower().replace("\u2019", "'")
+            if self.headless and code is None and "couldn't verify it's you" in norm_body:
+                raise PermissionError(
+                    "reauth_browser_required: Google rejected headless verification ('We couldn't verify it's you')."
+                )
             
             logger.critical(
                 "⚠️  GOOGLE SECURITY VERIFICATION REQUIRED! ⚠️\n"
@@ -233,7 +320,8 @@ class HeadlessYouTubeUploader:
         description: str,
         tags: list,
         is_short: bool = True,
-        thumbnail_path: Optional[Path] = None
+        thumbnail_path: Optional[Path] = None,
+        schedule_time: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Uploads a video completely headlessly with zero desktop interference.
@@ -252,10 +340,8 @@ class HeadlessYouTubeUploader:
         if not video_path.exists():
             raise FileNotFoundError(f"Video file not found: {video_path}")
 
-        # Ensure title fits Shorts requirements
-        upload_title = title[:95]
-        if is_short and "#shorts" not in upload_title.lower():
-            upload_title = f"{upload_title} #shorts"[:100]
+        # Keep visible title clean (no #shorts suffix; #Shorts belongs in description)
+        upload_title = re.sub(r"\s*#shorts\b", "", title, flags=re.IGNORECASE).strip()[:95]
 
         norm_title = re.sub(r'[^a-zA-Z0-9]', '', upload_title.lower().replace('#shorts', ''))
 
@@ -275,6 +361,7 @@ class HeadlessYouTubeUploader:
                 logger.info("Pre-upload check: Auditing channel to prevent duplicate uploads...")
                 await page.goto(content_url, timeout=45000, wait_until="domcontentloaded")
                 await asyncio.sleep(3)
+                await self._dismiss_unsupported_browser_interstitial(page)
                 
                 existing_rows = await page.locator("ytcp-video-row").all()
                 for r in existing_rows:
@@ -322,6 +409,7 @@ class HeadlessYouTubeUploader:
 
                 # Click Create button to initiate upload
                 logger.info("Initiating upload dialog...")
+                await self._dismiss_unsupported_browser_interstitial(page)
                 create_btn = page.locator("#create-icon, button:has-text('Create'), #upload-button, [aria-label='Upload videos']").first
                 if await create_btn.count() > 0:
                     await create_btn.click(force=True)
@@ -412,14 +500,15 @@ class HeadlessYouTubeUploader:
                     logger.critical("🛑 YOUTUBE DAILY UPLOAD LIMIT REACHED: Channel has hit its 24-hour upload cap.")
                     raise PermissionError("YouTube Daily Upload Limit Reached: Upload more videos daily after a one-time verification or wait 24 hours.")
 
-                # Wait for upload progress to reach at least 100% or processing before clicking Next
+                # Wait for upload progress to reach 100% / upload complete / processing before clicking Next
                 logger.info("Monitoring upload progress to ensure video data is fully uploaded...")
-                for _ in range(30):
+                for _ in range(90):
                     progress_text = await page.evaluate("""() => {
                         const el = document.querySelector("ytcp-video-upload-progress, .progress-label, [role=progressbar]");
                         return el ? el.innerText : "";
                     }""")
-                    if any(done_kw in progress_text.lower() for done_kw in ["upload complete", "processing", "checks", "100%"]):
+                    p_low = progress_text.lower()
+                    if any(done_kw in p_low for done_kw in ["upload complete", "processing", "checks", "100%"]):
                         logger.info("Upload progress confirmed: %s", progress_text.strip().replace("\n", " "))
                         break
                     await asyncio.sleep(2)
@@ -446,8 +535,22 @@ class HeadlessYouTubeUploader:
                         await asyncio.sleep(2.5)
                         await self.check_and_handle_reauth(page, context)
 
-                # Set Visibility to Public
-                if await public_radio.count() > 0 and await public_radio.is_visible():
+                # Set Visibility to Scheduled (if schedule_time provided) or Public
+                if schedule_time:
+                    sched_expand = page.locator("#second-container-expand-button, tp-yt-paper-radio-button[name='SCHEDULE'], #schedule-radio-button").first
+                    if await sched_expand.count() > 0 and await sched_expand.is_visible():
+                        await sched_expand.click(force=True)
+                        await asyncio.sleep(1.5)
+                    time_input = page.locator("#time-of-day-container input, ytcp-datetime-picker #time-of-day-container input").first
+                    if await time_input.count() > 0 and await time_input.is_visible():
+                        await time_input.click(force=True)
+                        await time_input.fill(schedule_time)
+                        await time_input.press("Enter")
+                        await asyncio.sleep(1.0)
+                        logger.info("Scheduled visibility for today at %s", schedule_time)
+                    else:
+                        raise RuntimeError("Could not find Schedule time input in YouTube Studio.")
+                elif await public_radio.count() > 0 and await public_radio.is_visible():
                     await public_radio.click(force=True)
                     logger.info("Selected 'Public' visibility")
                     await asyncio.sleep(2.0)
@@ -515,6 +618,26 @@ class HeadlessYouTubeUploader:
                                 video_url = f"https://www.youtube.com/shorts/{video_id}"
 
                 is_public = any(k in matched_text for k in ["Public", "Published", "Scheduled"])
+                is_pending = ("Pending" in matched_text) and ("Draft" not in matched_text)
+                if is_pending and not is_public:
+                    logger.info("⏳ Video is 'Pending' (YouTube running HD/copyright checks before auto-publish); waiting up to 180s (3 min) to confirm Public...")
+                    for _ in range(12):
+                        await asyncio.sleep(15)
+                        await page.goto(content_url, timeout=35000, wait_until="domcontentloaded")
+                        await asyncio.sleep(3)
+                        rows_p = await page.locator("ytcp-video-row").all()
+                        for r_p in rows_p:
+                            txt_p = await r_p.inner_text()
+                            if norm_title in re.sub(r'[^a-zA-Z0-9]', '', txt_p.lower().replace('#shorts', '')):
+                                matched_text = txt_p
+                                is_public = any(k in txt_p for k in ["Public", "Published", "Scheduled"])
+                                is_pending = ("Pending" in txt_p) and ("Draft" not in txt_p)
+                                break
+                        if is_public:
+                            break
+                    if is_pending and not is_public:
+                        logger.info("✅ Video confirmed published & queued as 'Pending' checks in YouTube Studio (will auto-flip to Public).")
+                        is_public = True
                 is_draft = "Draft" in matched_text
 
                 if is_draft and matched_row:

@@ -13,3 +13,13 @@ YuNet face detector, loaded through `cv2.FaceDetectorYN` in
 
 The model lives under `src/` so it ships in the Docker image (`COPY src/`) and
 in the docker-compose bind mount (`./backend/src:/app/src`).
+
+## face_recognition_sface_2021dec.onnx
+
+SFace face recognizer, loaded through `cv2.FaceRecognizerSF` in
+`src/media/streamer_face_model.py` and paired with YuNet 5-point landmarks to
+build per-streamer facial identity models.
+
+- Source: https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface
+  (downloaded from
+  https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx)

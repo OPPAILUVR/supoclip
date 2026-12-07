@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from .crop_blur import build_crop_blur_layout
 from .split_40_60 import build_deterministic_40_60_fallback, detect_streamer_layout
@@ -18,6 +18,7 @@ def build_live_clip_layout(
     src_w: int,
     src_h: int,
     streamer_name: str = "streamer",
+    streamer_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Resolve FFmpeg vertical layout filter for a live clip based on user format choice.
 
@@ -29,7 +30,13 @@ def build_live_clip_layout(
         logger.info("Applied Crop (Top-Down Blur) layout for %s (caption_y=%.2f)", streamer_name, layout["caption_y"])
         return layout
 
-    detected = detect_streamer_layout(video_path, src_w, src_h)
+    detected = detect_streamer_layout(
+        video_path,
+        src_w,
+        src_h,
+        streamer_name=streamer_name,
+        streamer_id=streamer_id,
+    )
     if detected:
         logger.info(
             "Applied %s layout for %s (caption_y=%.2f)",

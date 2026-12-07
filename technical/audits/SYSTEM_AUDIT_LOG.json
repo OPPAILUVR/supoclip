@@ -1,191 +1,5 @@
 [
   {
-    "timestamp": "2026-11-23T16:54:18.348133+00:00",
-    "overall_status": "PASS",
-    "checklist_version": "2.4.0",
-    "audits": {
-      "zero_drafts_policy": {
-        "passed": true,
-        "drafts_found": 0,
-        "drafts_purged": 0
-      },
-      "youtube_studio_visibility": {
-        "passed": true,
-        "videos_inspected": 30
-      },
-      "storage_quota_ceiling": {
-        "passed": true,
-        "total_media_gb": 0.0,
-        "hard_ceiling_gb": 10.0,
-        "auto_evicted_bytes": 0
-      },
-      "background_workers": {
-        "passed": true,
-        "live_stream_worker": "running",
-        "youtube_upload_worker": "running"
-      },
-      "virality_calibration_matrix": {
-        "passed": true,
-        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
-      }
-    }
-  },
-  {
-    "timestamp": "2026-11-23T16:54:44.852924+00:00",
-    "overall_status": "PASS",
-    "checklist_version": "2.4.0",
-    "audits": {
-      "zero_drafts_policy": {
-        "passed": true,
-        "drafts_found": 0,
-        "drafts_purged": 0
-      },
-      "youtube_studio_visibility": {
-        "passed": true,
-        "videos_inspected": 30
-      },
-      "storage_quota_ceiling": {
-        "passed": true,
-        "total_media_gb": 0.0,
-        "hard_ceiling_gb": 10.0,
-        "auto_evicted_bytes": 0
-      },
-      "background_workers": {
-        "passed": true,
-        "live_stream_worker": "running",
-        "youtube_upload_worker": "running"
-      },
-      "virality_calibration_matrix": {
-        "passed": true,
-        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
-      }
-    }
-  },
-  {
-    "timestamp": "2026-11-23T18:01:02.989970+00:00",
-    "overall_status": "ATTENTION_REQUIRED",
-    "checklist_version": "2.4.0",
-    "audits": {
-      "zero_drafts_policy": {
-        "passed": true,
-        "drafts_found": 0,
-        "drafts_purged": 0
-      },
-      "youtube_studio_visibility": {
-        "passed": true,
-        "videos_inspected": 0
-      },
-      "storage_quota_ceiling": {
-        "passed": true,
-        "total_media_gb": 0.0,
-        "hard_ceiling_gb": 10.0,
-        "auto_evicted_bytes": 0
-      },
-      "background_workers": {
-        "passed": true,
-        "live_stream_worker": "running",
-        "youtube_upload_worker": "running"
-      },
-      "virality_calibration_matrix": {
-        "passed": true,
-        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
-      }
-    }
-  },
-  {
-    "timestamp": "2026-11-23T18:02:24.713963+00:00",
-    "overall_status": "PASS",
-    "checklist_version": "2.4.0",
-    "audits": {
-      "zero_drafts_policy": {
-        "passed": true,
-        "drafts_found": 0,
-        "drafts_purged": 0
-      },
-      "youtube_studio_visibility": {
-        "passed": true,
-        "videos_inspected": 30
-      },
-      "storage_quota_ceiling": {
-        "passed": true,
-        "total_media_gb": 0.05,
-        "hard_ceiling_gb": 10.0,
-        "auto_evicted_bytes": 0
-      },
-      "background_workers": {
-        "passed": true,
-        "live_stream_worker": "running",
-        "youtube_upload_worker": "running"
-      },
-      "virality_calibration_matrix": {
-        "passed": true,
-        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
-      }
-    }
-  },
-  {
-    "timestamp": "2026-11-23T19:55:09.837691+00:00",
-    "overall_status": "ATTENTION_REQUIRED",
-    "checklist_version": "2.4.0",
-    "audits": {
-      "zero_drafts_policy": {
-        "passed": true,
-        "drafts_found": 0,
-        "drafts_purged": 0
-      },
-      "youtube_studio_visibility": {
-        "passed": true,
-        "videos_inspected": 0
-      },
-      "storage_quota_ceiling": {
-        "passed": true,
-        "total_media_gb": 1.19,
-        "hard_ceiling_gb": 10.0,
-        "auto_evicted_bytes": 0
-      },
-      "background_workers": {
-        "passed": true,
-        "live_stream_worker": "running",
-        "youtube_upload_worker": "running"
-      },
-      "virality_calibration_matrix": {
-        "passed": true,
-        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
-      }
-    }
-  },
-  {
-    "timestamp": "2026-11-23T22:55:27.538812+00:00",
-    "overall_status": "PASS",
-    "checklist_version": "2.4.0",
-    "audits": {
-      "zero_drafts_policy": {
-        "passed": true,
-        "drafts_found": 0,
-        "drafts_purged": 0
-      },
-      "youtube_studio_visibility": {
-        "passed": true,
-        "videos_inspected": 30
-      },
-      "storage_quota_ceiling": {
-        "passed": true,
-        "total_media_gb": 1.68,
-        "hard_ceiling_gb": 10.0,
-        "auto_evicted_bytes": 0
-      },
-      "background_workers": {
-        "passed": true,
-        "live_stream_worker": "running",
-        "youtube_upload_worker": "running"
-      },
-      "virality_calibration_matrix": {
-        "passed": true,
-        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
-      }
-    }
-  },
-  {
     "timestamp": "2026-11-24T01:55:46.184908+00:00",
     "overall_status": "ATTENTION_REQUIRED",
     "checklist_version": "2.4.0",
@@ -394,6 +208,2889 @@
       "background_workers": {
         "passed": true,
         "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-24T17:38:25.677788+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.0,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-24T18:42:10.347920+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 2,
+        "drafts_purged": 2
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 1.87,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1597574586
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-24T21:42:15.789515+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.5,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 2788122204
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-25T00:42:22.510321+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 2.91,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1233582185
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-25T03:29:00.061198+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.93,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1242489197
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-25T04:43:49.409655+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.29,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1233336763
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-25T04:44:54.591232+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.14,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1847273
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-25T07:45:49.890865+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.41,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-25T07:52:35.793878+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.41,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-25T16:09:44.222775+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.44,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 3685336
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-25T19:10:01.888910+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.25,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1174671103
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-25T22:10:14.345723+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.11,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1651082158
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-26T01:10:20.189944+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.18,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1719747174
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-26T07:16:01.542212+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 2.58,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-26T10:08:47.138012+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 2.61,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-26T13:09:24.851851+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 2.61,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-26T16:09:31.027618+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.78,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 2015992526
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-26T16:43:49.574975+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.2,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1170203988
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-26T17:00:14.196927+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.04,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 876744643
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-26T17:16:36.907503+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.91,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 678317464
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-26T20:17:23.244368+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 2.83,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1260166233
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-26T23:17:29.205164+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.62,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1204321804
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-27T02:17:34.983020+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.42,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1262965952
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-27T03:30:12.958053+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.78,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1253702409
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-27T03:36:13.167358+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.93,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 308483326
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-27T06:36:50.839192+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.56,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-27T09:37:01.167606+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.56,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-27T12:37:32.175507+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.38,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-27T15:37:37.890674+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.38,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-27T18:37:49.513232+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 6.49,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 2844264292
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-27T21:38:38.679477+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 6.41,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1874118954
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-28T00:38:44.936044+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 6.48,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1949370346
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-28T03:38:48.703397+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.61,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-28T06:39:43.441142+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.47,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-28T09:39:49.824705+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.47,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-28T16:32:08.615296+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.93,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-28T16:43:21.441338+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.9,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-28T17:15:33.572517+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.9,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 175490394
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-28T17:39:14.943095+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.25,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-29T03:11:55.062789+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.24,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 5440
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-29T03:13:37.967511+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.31,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 72350707
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-29T03:58:16.030127+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.18,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-29T07:10:13.854688+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.18,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-29T09:51:30.637744+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.18,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-29T10:48:11.273976+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.13,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-29T13:48:18.641126+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.13,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-29T16:48:24.670470+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.0,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-29T19:25:11.301886+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 1.65,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1775846410
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-29T22:25:26.619572+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 1.79,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1644671963
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-30T01:25:32.957407+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 1.73,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1299550788
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-30T04:26:14.924197+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.81,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-30T07:26:26.136107+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.81,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-30T10:26:32.123133+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.81,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-30T16:39:45.372534+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.81,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": false,
+        "live_stream_worker": "STOPPED",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-30T18:17:46.433964+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.81,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": false,
+        "live_stream_worker": "STOPPED",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-30T21:17:53.587270+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 2.52,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1205289223
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-01T00:17:59.288548+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.13,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1839748767
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-01T03:18:49.279370+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 1.42,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-01T06:24:34.385699+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 1.42,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": false,
+        "live_stream_worker": "STOPPED",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-01T09:24:41.130644+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 1.42,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-01T10:16:50.586974+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": false,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 1.43,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": false,
+        "live_stream_worker": "STOPPED",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-01T13:16:54.169541+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.0,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-01T16:17:00.621887+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.0,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-01T19:17:00.643778+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 1.72,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 1845796690
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-01T22:17:07.070606+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.69,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 3895326410
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-02T01:17:13.690177+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.82,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 4032710654
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-02T04:18:12.141400+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.48,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 3459484728
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-02T07:42:49.914081+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.26,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-02T10:43:00.090262+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.26,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-02T13:43:06.118081+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.26,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-02T16:43:12.076772+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.26,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-02T19:44:00.612343+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.26,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-02T22:44:47.222758+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.26,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-03T01:45:33.881526+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.26,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-03T04:46:10.024216+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.26,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-04T04:37:51.368742+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.0,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-05T19:03:13.919053+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 0.0,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-05T22:04:10.232284+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 3.91,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T01:04:15.887634+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 5.67,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T04:04:49.799056+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 5.82,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T07:05:22.526532+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 5.53,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T08:04:38.982133+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.52,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T08:36:51.815999+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.52,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T12:00:24.464735+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 0
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.52,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T15:00:54.028900+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.52,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T18:04:10.793202+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.69,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T18:14:14.114314+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.69,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T18:16:19.022902+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.69,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T21:16:25.282209+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.71,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-07T00:16:31.291800+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.74,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-07T03:16:50.876182+00:00",
+    "overall_status": "PASS",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 4.74,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": true,
+        "live_stream_worker": "running",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-07T05:50:37.812064+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 5.12,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": false,
+        "live_stream_worker": "STOPPED",
+        "youtube_upload_worker": "running"
+      },
+      "virality_calibration_matrix": {
+        "passed": true,
+        "matrix_file": "/Users/luv/.gemini/antigravity/scratch/supoclip/research/benchmark_bank/ground_truth_calibration_matrix.json"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-07T05:53:40.821026+00:00",
+    "overall_status": "ATTENTION_REQUIRED",
+    "checklist_version": "2.5.0",
+    "audits": {
+      "zero_drafts_policy": {
+        "passed": true,
+        "drafts_found": 0,
+        "drafts_purged": 0
+      },
+      "youtube_studio_visibility": {
+        "passed": true,
+        "videos_inspected": 30
+      },
+      "storage_quota_ceiling": {
+        "passed": true,
+        "total_media_gb": 5.12,
+        "retention_policy": "48_hours",
+        "auto_evicted_bytes": 0
+      },
+      "background_workers": {
+        "passed": false,
+        "live_stream_worker": "STOPPED",
         "youtube_upload_worker": "running"
       },
       "virality_calibration_matrix": {

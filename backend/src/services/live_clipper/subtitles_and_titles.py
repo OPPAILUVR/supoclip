@@ -99,7 +99,8 @@ def build_live_clip_ass(
 
     duration = max(1.0, end_s - start_s)
 
-    if hook_title:
+    # Disabled HookTitle overlay in video so it doesn't cover the facecam.
+    if False and hook_title:
         title_end = min(duration, 8.0)
         formatted_title = format_hook_title_for_ass(hook_title)
         title_anim = "{\\fad(140,250)\\fscx86\\fscy86\\t(0,120,\\fscx106\\fscy106)\\t(120,240,\\fscx100\\fscy100)}"

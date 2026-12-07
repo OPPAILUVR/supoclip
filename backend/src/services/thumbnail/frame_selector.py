@@ -108,7 +108,7 @@ def extract_best_climax_composite(
     yunet = None
     if YuNetFaceDetector:
         try:
-            yunet = YuNetFaceDetector(score_threshold=0.45)
+            yunet = YuNetFaceDetector(score_threshold=0.65)
         except Exception as e:
             logger.debug("YuNet detector init notice (falling back to Haar): %s", e)
 
@@ -154,8 +154,14 @@ def extract_best_climax_composite(
         if yunet:
             faces = yunet.detect(frame)
             if faces:
-                top_faces = [f for f in faces if (f[1] + f[3] / 2.0) < h * 0.43]
+                top_faces = [
+                    f for f in faces
+                    if (f[1] + f[3] / 2.0) < h * 0.43 and f[2] <= w * 0.50 and f[3] <= h * 0.35
+                ]
                 pool = top_faces if top_faces else faces
+                high_conf = [f for f in pool if f[4] >= 0.72]
+                if high_conf:
+                    pool = high_conf
                 faces_sorted = sorted(pool, key=lambda f: f[2] * f[3], reverse=True)
                 fx, fy, fw, fh, conf = faces_sorted[0]
                 primary_box = (float(fx), float(fy), float(fw), float(fh))
@@ -233,7 +239,7 @@ def extract_best_climax_composite(
     is_top_split = best_face_box is not None and (best_face_box[1] + best_face_box[3] / 2.0) < 760
 
     if is_top_split and best_face_box is not None:
-        # Composite Peak Face (Top 760px, zoomed 1.24x around face center for huge presence!)
+        # Composite Peak Face (Top 760px, strictly centered on fcx/fcy so face is never cut off at edges!)
         # + Peak Action (Bottom 1160px)
         composite = action_canvas.copy()
         top_cam = face_canvas[0:760, 0:1080]
@@ -241,18 +247,39 @@ def extract_best_climax_composite(
         fx, fy, fw, fh = best_face_box
         fcx = fx + fw / 2.0
         fcy = fy + fh * 0.45
-        zoom = 1.24
-        crop_w = int(1080 / zoom)
-        crop_h = int(760 / zoom)
-        x1 = int(max(0, min(1080 - crop_w, fcx - crop_w / 2.0)))
-        y1 = int(max(0, min(760 - crop_h, fcy - crop_h / 2.0)))
-        zoomed_cam = cv2.resize(top_cam[y1 : y1 + crop_h, x1 : x1 + crop_w], (1080, 760), interpolation=cv2.INTER_LANCZOS4)
+
+        # Tight face-centered crop (1080:760 aspect ratio) so fcx always lands at x=540
+        crop_w = int(max(480, min(780, fw * 2.8)))
+        crop_h = int(round(crop_w * 760.0 / 1080.0))
+        if crop_h > 760:
+            crop_h = 760
+            crop_w = int(round(crop_h * 1080.0 / 760.0))
+
+        ideal_x1 = int(round(fcx - crop_w / 2.0))
+        ideal_y1 = int(round(fcy - crop_h / 2.0))
+        # Clamp vertically inside [0, 760 - crop_h] so we never pull gameplay pixels into the cam
+        ideal_y1 = max(0, min(760 - crop_h, ideal_y1))
+
+        pad_left = max(0, -ideal_x1)
+        pad_right = max(0, (ideal_x1 + crop_w) - 1080)
+        if pad_left > 0 or pad_right > 0:
+            padded_cam = cv2.copyMakeBorder(
+                top_cam, 0, 0, pad_left, pad_right, borderType=cv2.BORDER_REPLICATE
+            )
+            crop_x1 = ideal_x1 + pad_left
+            cam_crop = padded_cam[ideal_y1 : ideal_y1 + crop_h, crop_x1 : crop_x1 + crop_w]
+        else:
+            cam_crop = top_cam[ideal_y1 : ideal_y1 + crop_h, ideal_x1 : ideal_x1 + crop_w]
+
+        zoom_x = 1080.0 / crop_w
+        zoom_y = 760.0 / crop_h
+        zoomed_cam = cv2.resize(cam_crop, (1080, 760), interpolation=cv2.INTER_LANCZOS4)
         composite[0:760, 0:1080] = zoomed_cam
 
-        # Re-project face box into zoomed 1080x760 coordinates
-        new_fx = (fx - x1) * zoom
-        new_fy = (fy - y1) * zoom
-        best_face_box = (new_fx, new_fy, fw * zoom, fh * zoom)
+        # Re-project face box into centered 1080x760 coordinates
+        new_fx = (fx - ideal_x1) * zoom_x
+        new_fy = (fy - ideal_y1) * zoom_y
+        best_face_box = (new_fx, new_fy, fw * zoom_x, fh * zoom_y)
 
         game_half = composite[760:1920, 0:1080]
         hx_local, hy_local = _detect_action_hotspot(game_half)

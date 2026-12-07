@@ -23,40 +23,52 @@ from playwright.async_api import async_playwright
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy import text
 
+from src.services.youtube_headless_uploader import _clear_stale_profile_locks, normalize_playwright_cookies
+from src.utils.video_metadata import build_viral_youtube_description, format_clean_youtube_title
+
 PROFILE_DIR = BACKEND_DIR / "browser_data" / "youtube_profile"
 COOKIES_FILE = BACKEND_DIR / "browser_data" / "youtube_cookies.json"
 STATE_FILE = BACKEND_DIR / "browser_data" / "storage_state.json"
 DB_URL = "postgresql+asyncpg://luv@localhost:5432/supoclip"
 
 def bring_to_front():
-    try:
-        subprocess.run([
-            "osascript", "-e",
-            'tell application "Google Chrome for Testing" to activate'
-        ], check=False)
-    except Exception:
-        pass
+    for script in (
+        'tell application "Google Chrome for Testing" to activate',
+        'tell application "System Events" to set frontmost of every process whose name contains "Chrome for Testing" to true',
+    ):
+        try:
+            subprocess.run(["osascript", "-e", script], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            pass
 
 async def get_top_pending_clip():
     engine = create_async_engine(DB_URL)
     async with engine.connect() as conn:
         res = await conn.execute(text("""
-            SELECT id, filename, file_path, virality_score, hook_title, workflow_meta
+            SELECT id, filename, file_path, virality_score, hook_title, workflow_meta, text, reasoning
             FROM generated_clips
-            WHERE virality_score >= 95
-              AND (workflow_meta->>'uploaded' IS NULL OR workflow_meta->>'uploaded' = 'false' OR workflow_meta->>'status' = 'failed')
-            ORDER BY virality_score DESC, created_at DESC
+            WHERE (workflow_meta->>'uploaded' IS NULL OR workflow_meta->>'uploaded' = 'false')
+              AND (workflow_meta->>'preflight_blocked' IS NULL OR workflow_meta->>'preflight_blocked' != 'true')
+            ORDER BY COALESCE((workflow_meta->>'upload_priority')::int, 0) DESC, virality_score DESC NULLS LAST, created_at DESC
             LIMIT 1
         """))
         row = res.fetchone()
         if row:
+            wf = row[5] or {}
+            if isinstance(wf, str):
+                try:
+                    wf = json.loads(wf)
+                except Exception:
+                    wf = {}
             return {
                 "id": row[0],
                 "filename": row[1],
-                "file_path": Path(row[2]),
-                "virality_score": row[3],
+                "file_path": Path(row[2]) if Path(row[2]).is_absolute() else (BACKEND_DIR / row[2]),
+                "virality_score": row[3] or 0,
                 "title": row[4],
-                "workflow_meta": row[5] or {}
+                "workflow_meta": wf,
+                "text": row[6] or "",
+                "reasoning": row[7] or "",
             }
     return None
 
@@ -84,6 +96,7 @@ async def run_headed_browser():
     print("=" * 70)
 
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+    _clear_stale_profile_locks(PROFILE_DIR)
 
     clip = await get_top_pending_clip()
     if not clip or not clip["file_path"].exists():
@@ -108,31 +121,17 @@ async def run_headed_browser():
             headless=False,
             viewport={"width": 1400, "height": 900},
             args=args,
-            user_agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
         )
 
         # Inject existing cookies if present
         if COOKIES_FILE.exists():
             try:
-                with open(COOKIES_FILE, "r") as f:
+                with open(COOKIES_FILE, "r", encoding="utf-8") as f:
                     raw_cookies = json.load(f)
-                formatted_cookies = []
-                for c in raw_cookies:
-                    c_dict = {
-                        "name": c["name"],
-                        "value": c["value"],
-                        "domain": c.get("domain", ".youtube.com"),
-                        "path": c.get("path", "/"),
-                    }
-                    if "secure" in c:
-                        c_dict["secure"] = c["secure"]
-                    if "httpOnly" in c:
-                        c_dict["httpOnly"] = c["httpOnly"]
-                    if "sameSite" in c and c["sameSite"] in ["Strict", "Lax", "None"]:
-                        c_dict["sameSite"] = c["sameSite"]
-                    formatted_cookies.append(c_dict)
-                await context.add_cookies(formatted_cookies)
-                print(f"[INIT] Loaded {len(formatted_cookies)} pre-existing cookies.")
+                formatted_cookies = normalize_playwright_cookies(raw_cookies)
+                if formatted_cookies:
+                    await context.add_cookies(formatted_cookies)
+                    print(f"[INIT] Loaded {len(formatted_cookies)} normalized cookies.")
             except Exception as e:
                 print(f"[INIT WARNING] Could not inject cookies: {e}")
 
@@ -215,7 +214,8 @@ async def run_headed_browser():
 
                 if verified:
                     # Fill title
-                    upload_title = f"{clip['title'][:90]} #shorts"
+                    streamer_name = clip.get("workflow_meta", {}).get("streamer") or "asmong"
+                    upload_title = format_clean_youtube_title(clip["title"], streamer_name)
                     await page.keyboard.press("Meta+A")
                     await page.keyboard.press("Backspace")
                     await title_box.type(upload_title, delay=15)
@@ -232,7 +232,13 @@ async def run_headed_browser():
                         except Exception:
                             pass
                     if not description:
-                        description = f"{upload_title}\n\nClipped live with SupoClip AI.\n\n#shorts #viral #clips"
+                        streamer_name = clip.get("workflow_meta", {}).get("streamer") or "asmong"
+                        description = build_viral_youtube_description(
+                            title=upload_title,
+                            streamer_name=streamer_name,
+                            hook_text=clip.get("text", ""),
+                            reasoning=clip.get("reasoning", ""),
+                        )
 
                     desc_box = page.locator("#textbox[aria-label*='description'], ytcp-mention-textbox[label*='Description'] #textbox").first
                     if await desc_box.count() > 0:
@@ -289,7 +295,9 @@ async def run_headed_browser():
                                 "id": clip["id"],
                                 "meta": json.dumps({
                                     "uploaded": True,
+                                    "upload_priority": 0,
                                     "uploaded_at": now_iso,
+                                    "published_at": now_iso,
                                     "youtube_url": video_url,
                                     "youtube_title": upload_title,
                                     "status": "published"
@@ -299,6 +307,10 @@ async def run_headed_browser():
 
                     # Save updated session tokens immediately
                     await save_session_state(context)
+                    if "--auto-close" in sys.argv:
+                        await asyncio.sleep(3)
+                        await context.close()
+                        return
 
             except Exception as upload_err:
                 print(f"[INTERACTIVE NOTICE] Upload automation note: {upload_err}")

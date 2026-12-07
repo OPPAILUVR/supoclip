@@ -48,8 +48,8 @@ class YuNetFaceDetector:
         self._input_size: Optional[Tuple[int, int]] = None
         self._max_input_width = max(64, int(max_input_width))
 
-    def detect(self, frame_bgr: np.ndarray) -> List[FaceBox]:
-        """Return face boxes in the frame's own pixel coordinates."""
+    def _detect_raw(self, frame_bgr: np.ndarray) -> List[np.ndarray]:
+        """Run YuNet and return raw 15-float rows rescaled to frame_bgr pixel coordinates."""
         height, width = frame_bgr.shape[:2]
         if width <= 0 or height <= 0:
             return []
@@ -72,16 +72,29 @@ class YuNetFaceDetector:
         _, faces = self._detector.detect(np.ascontiguousarray(image))
         if faces is None:
             return []
-        boxes: List[FaceBox] = []
+        rows: List[np.ndarray] = []
         for face in faces:
-            x, y, w, h = (float(v) / scale for v in face[:4])
-            score = float(face[-1])
-            # Clip to the frame: YuNet boxes can extend past the edges.
-            x0, y0 = max(0.0, x), max(0.0, y)
-            x1, y1 = min(float(width), x + w), min(float(height), y + h)
+            row = np.asarray(face, dtype=np.float32).copy()
+            row[:14] /= scale
+            x0 = max(0.0, float(row[0]))
+            y0 = max(0.0, float(row[1]))
+            x1 = min(float(width), float(row[0] + row[2]))
+            y1 = min(float(height), float(row[1] + row[3]))
             if x1 - x0 > 1 and y1 - y0 > 1:
-                boxes.append((x0, y0, x1 - x0, y1 - y0, score))
-        return boxes
+                row[0], row[1], row[2], row[3] = x0, y0, x1 - x0, y1 - y0
+                rows.append(row)
+        return rows
+
+    def detect_with_landmarks(self, frame_bgr: np.ndarray) -> List[np.ndarray]:
+        """Return 15-element YuNet rows (box + 5 landmarks + score) in pixel coordinates."""
+        return self._detect_raw(frame_bgr)
+
+    def detect(self, frame_bgr: np.ndarray) -> List[FaceBox]:
+        """Return face boxes in the frame's own pixel coordinates."""
+        return [
+            (float(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[14]))
+            for r in self._detect_raw(frame_bgr)
+        ]
 
     def process(self, frame_rgb: np.ndarray) -> SimpleNamespace:
         """MediaPipe ``FaceDetection.process`` compatible result.
