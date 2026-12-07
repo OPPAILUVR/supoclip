@@ -15,6 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...ai import AntigravityDirectModel
+from .profanity_filter import get_profane_token_indices, mask_profane_word
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +78,7 @@ def build_live_clip_ass(
     hook_title: str,
     output_ass: Path,
     caption_y: float = 0.80,
+    extra_censor_phrases: list[str] | None = None,
 ) -> None:
     """Build animated karaoke ASS subtitles + top HookTitle overlay."""
     margin_v = max(80, int(1920 * (1.0 - caption_y)))
@@ -143,6 +145,14 @@ def build_live_clip_ass(
                         "start": max(0.0, ws - start_s),
                         "end": min(duration, we - start_s),
                     })
+
+    flagged_indices = get_profane_token_indices(
+        [w["word"] for w in all_words],
+        extra_censor_phrases=extra_censor_phrases,
+    )
+    for idx, w in enumerate(all_words):
+        if idx in flagged_indices:
+            w["word"] = mask_profane_word(w["word"])
 
     chunks = []
     current_chunk = []
@@ -287,22 +297,26 @@ async def sanitize_clip_hook_title(
     transcript: str,
     reasoning: str,
     db: AsyncSession,
+    existing_titles: list[str] | None = None,
 ) -> str:
     """Guarantees hook_title is 100% unique, non-generic, and content-grounded before burning into video."""
-    existing_raw_list: list[str] = []
+    existing_raw_list: list[str] = list(existing_titles) if existing_titles is not None else []
     existing_norm_set: set[str] = set()
-    try:
-        q = await db.execute(
-            text("SELECT hook_title FROM generated_clips WHERE hook_title IS NOT NULL ORDER BY created_at DESC LIMIT 100")
-        )
-        existing_raw_list = [r[0] for r in q.fetchall() if r[0]]
-        existing_norm_set = {normalize_title(t) for t in existing_raw_list}
-    except Exception as e:
-        logger.debug("Failed querying existing titles for hook title check: %s", e)
+    if existing_titles is not None:
+        existing_norm_set = {normalize_title(t) for t in existing_raw_list if t}
+    else:
         try:
-            await db.rollback()
-        except Exception:
-            pass
+            q = await db.execute(
+                text("SELECT hook_title FROM generated_clips WHERE hook_title IS NOT NULL ORDER BY created_at DESC LIMIT 100")
+            )
+            existing_raw_list = [r[0] for r in q.fetchall() if r[0]]
+            existing_norm_set = {normalize_title(t) for t in existing_raw_list}
+        except Exception as e:
+            logger.debug("Failed querying existing titles for hook title check: %s", e)
+            try:
+                await db.rollback()
+            except Exception:
+                pass
 
     clean_raw = raw_title.strip().strip('"').strip("'")
     if not is_repetitive_or_generic(clean_raw, existing_norm_set, existing_raw_list):

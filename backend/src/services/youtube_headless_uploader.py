@@ -541,6 +541,15 @@ class HeadlessYouTubeUploader:
                     if await sched_expand.count() > 0 and await sched_expand.is_visible():
                         await sched_expand.click(force=True)
                         await asyncio.sleep(1.5)
+                    # Select today's date in Studio calendar (Studio defaults to tomorrow by default)
+                    date_trig = page.locator("ytcp-datetime-picker #datepicker-trigger").first
+                    if await date_trig.count() > 0 and await date_trig.is_visible():
+                        await date_trig.click(force=True)
+                        await asyncio.sleep(1.0)
+                        today_cell = page.locator("ytcp-scrollable-calendar .calendar-day.today").first
+                        if await today_cell.count() > 0 and await today_cell.is_visible():
+                            await today_cell.click(force=True)
+                            await asyncio.sleep(1.0)
                     time_input = page.locator("#time-of-day-container input, ytcp-datetime-picker #time-of-day-container input").first
                     if await time_input.count() > 0 and await time_input.is_visible():
                         await time_input.click(force=True)

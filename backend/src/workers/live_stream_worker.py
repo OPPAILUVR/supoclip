@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -29,6 +30,8 @@ _processing_lock = asyncio.Lock()
 
 # Track consecutive offline checks per streamer to prevent premature stream termination on transient errors
 _offline_counts: dict[str, int] = {}
+_last_orphan_cleanup_ts: float = 0.0
+_ORPHAN_CLEANUP_INTERVAL_S = 900.0  # 15 minutes
 
 
 async def process_single_streamer(s: Any) -> None:
@@ -281,11 +284,15 @@ async def run_live_stream_monitor_cycle() -> None:
     if not streamers:
         return
 
-    # Automatically purge orphaned stream buffers and prune clips older than 48 hours
-    try:
-        await LiveStreamService.cleanup_orphaned_buffers_async(max_age_hours=48)
-    except Exception as clean_err:
-        logger.warning("Periodic 48h clip cleanup notice: %s", clean_err)
+    global _last_orphan_cleanup_ts
+    # Automatically purge orphaned stream buffers and prune clips older than 48 hours (throttled to every 15m)
+    now_mono = time.monotonic()
+    if now_mono - _last_orphan_cleanup_ts >= _ORPHAN_CLEANUP_INTERVAL_S:
+        _last_orphan_cleanup_ts = now_mono
+        try:
+            await LiveStreamService.cleanup_orphaned_buffers_async(max_age_hours=48)
+        except Exception as clean_err:
+            logger.warning("Periodic 48h clip cleanup notice: %s", clean_err)
 
     logger.debug("Executing simultaneous live analysis across %d active streamers...", len(streamers))
 

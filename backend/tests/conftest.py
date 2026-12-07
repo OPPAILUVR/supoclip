@@ -60,10 +60,23 @@ def test_database_url():
     return os.getenv("TEST_DATABASE_URL") or os.getenv("DATABASE_URL")
 
 
+def _is_live_supoclip_db(db_url: str) -> bool:
+    db_name = db_url.rsplit("/", 1)[-1].split("?")[0].strip().lower()
+    return db_name == "supoclip"
+
+
 @pytest.fixture(scope="session")
 async def initialized_database(test_database_url):
     if not test_database_url:
         pytest.skip("DATABASE_URL or TEST_DATABASE_URL must be set for backend tests")
+    if (
+        not os.getenv("TEST_DATABASE_URL")
+        and _is_live_supoclip_db(test_database_url)
+        and os.getenv("ALLOW_LIVE_DB_TESTS", "").strip() != "1"
+    ):
+        pytest.skip(
+            "Refusing to mutate live 'supoclip' database without TEST_DATABASE_URL or ALLOW_LIVE_DB_TESTS=1"
+        )
 
     engine = create_async_engine(test_database_url, poolclass=NullPool)
     configure_database(engine=engine)

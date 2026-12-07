@@ -9,6 +9,7 @@ Extracts objective physical and acoustic signals from video frames and audio str
 import os
 import subprocess
 import tempfile
+import wave
 import cv2
 import numpy as np
 from pathlib import Path
@@ -103,22 +104,27 @@ class SensoryAnalyzer:
         max_frames = int(duration * 15)  # Sample at 15 fps
 
         while frame_idx < max_frames:
+            # Process every 2nd frame for speed; skip BGR decode on dropped frames
+            if frame_idx % 2 != 0:
+                if not cap.grab():
+                    break
+                frame_idx += 1
+                continue
+
             ret, frame = cap.read()
             if not ret or frame is None:
                 break
 
-            # Process every 2nd frame for speed
-            if frame_idx % 2 == 0:
-                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-                faces = FACE_CASCADE.detectMultiScale(gray, scaleFactor=1.2, minNeighbors=4, minSize=(40, 40))
-                if len(faces) > 0:
-                    (x, y, w, h) = faces[0]
-                    face_roi = gray[y : y + h, x : x + w]
-                    face_areas.append(float(w * h))
-                    
-                    # Detect mouth / smile area inside face ROI
-                    smiles = SMILE_CASCADE.detectMultiScale(face_roi, scaleFactor=1.3, minNeighbors=8)
-                    smile_counts.append(len(smiles))
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            faces = FACE_CASCADE.detectMultiScale(gray, scaleFactor=1.2, minNeighbors=4, minSize=(40, 40))
+            if len(faces) > 0:
+                (x, y, w, h) = faces[0]
+                face_roi = gray[y : y + h, x : x + w]
+                face_areas.append(float(w * h))
+
+                # Detect mouth / smile area inside face ROI
+                smiles = SMILE_CASCADE.detectMultiScale(face_roi, scaleFactor=1.3, minNeighbors=8)
+                smile_counts.append(len(smiles))
 
             frame_idx += 1
 
@@ -142,23 +148,47 @@ class SensoryAnalyzer:
         duration: float = 3.0,
     ) -> float:
         """Measures acoustic energy surge (dB jump & spectral flux) in opening window using raw PCM audio."""
-        with tempfile.NamedTemporaryFile(suffix=".pcm", delete=False) as tmp:
-            pcm_path = tmp.name
+        samples = None
+        if str(video_or_audio_path).lower().endswith(".wav"):
+            try:
+                with wave.open(str(video_or_audio_path), "rb") as wf:
+                    sr = wf.getframerate()
+                    n_ch = wf.getnchannels()
+                    sampwidth = wf.getsampwidth()
+                    if sr == 16000 and sampwidth == 2:
+                        n_frames = wf.getnframes()
+                        s_idx = max(0, min(n_frames, int(start_s * sr)))
+                        count = max(1, min(n_frames - s_idx, int(duration * sr)))
+                        wf.setpos(s_idx)
+                        pcm_data = wf.readframes(count)
+                        arr = np.frombuffer(pcm_data, dtype=np.int16).astype(np.float32) / 32768.0
+                        if n_ch > 1:
+                            arr = arr.reshape(-1, n_ch).mean(axis=1)
+                        samples = arr
+            except Exception:
+                samples = None
 
+        pcm_path = None
         try:
-            # Extract raw 16-bit 16000Hz mono PCM snippet via ffmpeg
-            cmd = [
-                "ffmpeg", "-y", "-ss", str(start_s), "-t", str(duration),
-                "-i", video_or_audio_path,
-                "-f", "s16le", "-ac", "1", "-ar", "16000",
-                pcm_path
-            ]
-            res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            if res.returncode != 0 or not os.path.exists(pcm_path) or os.path.getsize(pcm_path) < 1000:
-                return 50.0
+            if samples is None:
+                with tempfile.NamedTemporaryFile(suffix=".pcm", delete=False) as tmp:
+                    pcm_path = tmp.name
+                venv_ffmpeg = Path(__file__).resolve().parent.parent.parent / ".venv" / "bin" / "ffmpeg"
+                ffmpeg_bin = str(venv_ffmpeg) if venv_ffmpeg.exists() else "ffmpeg"
+                # Extract raw 16-bit 16000Hz mono PCM snippet via ffmpeg
+                cmd = [
+                    ffmpeg_bin, "-y", "-ss", str(start_s), "-t", str(duration),
+                    "-i", video_or_audio_path,
+                    "-f", "s16le", "-ac", "1", "-ar", "16000",
+                    pcm_path,
+                ]
+                res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if res.returncode != 0 or not os.path.exists(pcm_path) or os.path.getsize(pcm_path) < 1000:
+                    return 50.0
 
-            raw_bytes = open(pcm_path, "rb").read()
-            samples = np.frombuffer(raw_bytes, dtype=np.int16).astype(np.float32) / 32768.0
+                with open(pcm_path, "rb") as pf:
+                    raw_bytes = pf.read()
+                samples = np.frombuffer(raw_bytes, dtype=np.int16).astype(np.float32) / 32768.0
 
             if len(samples) < 1600:
                 return 50.0
@@ -169,10 +199,8 @@ class SensoryAnalyzer:
             if num_frames < 2:
                 return 50.0
 
-            rms = np.array([
-                np.sqrt(np.mean(samples[i * frame_len : (i + 1) * frame_len] ** 2) + 1e-9)
-                for i in range(num_frames)
-            ])
+            frames = samples[: num_frames * frame_len].reshape(num_frames, frame_len)
+            rms = np.sqrt(np.mean(frames ** 2, axis=1) + 1e-9)
 
             # Convert to relative dB
             db_curve = 20.0 * np.log10(rms + 1e-9)
@@ -181,10 +209,7 @@ class SensoryAnalyzer:
             db_surge = max(0.0, db_peak - db_ambient)
 
             # Spectral flux (rate of spectral change)
-            spectrogram = np.abs(np.array([
-                np.fft.rfft(samples[i * frame_len : (i + 1) * frame_len])
-                for i in range(num_frames)
-            ]))
+            spectrogram = np.abs(np.fft.rfft(frames, axis=1))
             spectral_diff = np.diff(spectrogram, axis=0)
             flux = float(np.mean(np.maximum(0, spectral_diff)))
 
@@ -192,7 +217,7 @@ class SensoryAnalyzer:
             score = (db_surge * 3.5) + (flux * 15.0)
             return round(float(np.clip(score, 0.0, 100.0)), 2)
         finally:
-            if os.path.exists(pcm_path):
+            if pcm_path and os.path.exists(pcm_path):
                 os.remove(pcm_path)
 
     @classmethod
@@ -201,11 +226,12 @@ class SensoryAnalyzer:
         video_path: str,
         start_s: float = 0.0,
         clip_duration: float = 30.0,
+        audio_path: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Unified multimodal sensory analyzer returning objective physical metrics."""
         motion_score = cls.compute_frame0_motion_score(video_path, start_s=start_s, duration=1.5)
         facial_score = cls.detect_facial_emotional_intensity(video_path, start_s=start_s, duration=3.0)
-        acoustic_flux = cls.compute_acoustic_spectral_flux(video_path, start_s=start_s, duration=3.0)
+        acoustic_flux = cls.compute_acoustic_spectral_flux(audio_path or video_path, start_s=start_s, duration=3.0)
 
         # Weighted sensory composite (Hook motion 45%, Acoustic surge 35%, Face reaction 20%)
         composite_score = round(

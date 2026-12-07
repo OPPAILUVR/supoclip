@@ -39,21 +39,25 @@ def analyze_facecam_arousal(
     rx, ry, rw, rh = facecam_roi
 
     while frame_idx <= end_frame:
+        if (frame_idx - start_frame) % step != 0:
+            if not cap.grab():
+                break
+            frame_idx += 1
+            continue
         ret, frame = cap.read()
         if not ret:
             break
-        if (frame_idx - start_frame) % step == 0:
-            h, w = frame.shape[:2]
-            x1, y1 = max(0, int(w * rx)), max(0, int(h * ry))
-            x2, y2 = min(w, int(w * (rx + rw))), min(h, int(h * (ry + rh)))
-            roi = frame[y1:y2, x1:x2]
-            if roi.size > 0:
-                gray = cv2.cvtColor(cv2.resize(roi, (160, 120)), cv2.COLOR_BGR2GRAY)
-                gray = cv2.GaussianBlur(gray, (5, 5), 0)
-                if prev_gray is not None:
-                    diff = cv2.absdiff(prev_gray, gray)
-                    deltas.append(float(np.mean(diff)))
-                prev_gray = gray
+        h, w = frame.shape[:2]
+        x1, y1 = max(0, int(w * rx)), max(0, int(h * ry))
+        x2, y2 = min(w, int(w * (rx + rw))), min(h, int(h * (ry + rh)))
+        roi = frame[y1:y2, x1:x2]
+        if roi.size > 0:
+            gray = cv2.cvtColor(cv2.resize(roi, (160, 120)), cv2.COLOR_BGR2GRAY)
+            gray = cv2.GaussianBlur(gray, (5, 5), 0)
+            if prev_gray is not None:
+                diff = cv2.absdiff(prev_gray, gray)
+                deltas.append(float(np.mean(diff)))
+            prev_gray = gray
         frame_idx += 1
 
     cap.release()
@@ -108,17 +112,42 @@ def analyze_audio_prosody(
         onset_env = librosa.onset.onset_strength(y=y, sr=sr, hop_length=512)
         onset_cv = float(np.std(onset_env)) / max(0.2, float(np.mean(onset_env)))
 
+        # Real neural speech ratio via Silero VAD (distinguishes speech from game SFX/music)
+        speech_ratio = None
+        try:
+            import silero_vad
+            import torch
+            from .jump_cut_editor import _get_silero_vad_model
+
+            vad_model = _get_silero_vad_model()
+            ts_list = silero_vad.get_speech_timestamps(
+                torch.from_numpy(y).float(),
+                vad_model,
+                sampling_rate=16000,
+                min_silence_duration_ms=350,
+            )
+            speech_samples = sum(max(0, int(t["end"]) - int(t["start"])) for t in ts_list)
+            speech_ratio = round(min(1.0, speech_samples / max(1, len(y))), 3)
+            # Blend VAD pause estimate with RMS pause ratio
+            vad_pause_ratio = max(0.0, 1.0 - speech_ratio)
+            pause_ratio = 0.65 * vad_pause_ratio + 0.35 * pause_ratio
+        except Exception:
+            pass
+
         pause_bonus = 10.0 if 0.08 <= pause_ratio <= 0.38 else 3.0
         raw = 25.0 + min(30.0, pitch_cv * 95.0) + min(22.0, burst_ratio * 115.0) + min(13.0, onset_cv * 6.0) + pause_bonus
         score = round(max(0.0, min(100.0, raw)), 1)
-        return {
+        out = {
             "prosody_score": score,
             "pitch_cv": round(pitch_cv, 3),
             "burst_ratio": round(burst_ratio, 3),
             "onset_cv": round(onset_cv, 3),
             "pause_ratio": round(pause_ratio, 3),
-            "engine": "librosa_yin",
+            "engine": "librosa_yin+silero_vad" if speech_ratio is not None else "librosa_yin",
         }
+        if speech_ratio is not None:
+            out["speech_ratio"] = speech_ratio
+        return out
     except Exception as lib_err:
         logger.debug("Librosa prosody fallback to numpy: %s", lib_err)
 

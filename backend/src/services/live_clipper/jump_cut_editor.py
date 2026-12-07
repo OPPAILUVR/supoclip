@@ -1,15 +1,30 @@
-"""Auto Jump-Cut Silence Removal using librosa energy split + FFmpeg trim/concat + subtitle remapping."""
+"""Auto Jump-Cut Silence Removal using Silero VAD (with librosa fallback) + FFmpeg trim/concat + subtitle remapping."""
 
 from __future__ import annotations
 
 import logging
 import subprocess
+import threading
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 from .buffer_manager import _ffmpeg_path
 
 logger = logging.getLogger(__name__)
+
+_VAD_LOCK = threading.Lock()
+_VAD_MODEL = None
+
+
+def _get_silero_vad_model():
+    global _VAD_MODEL
+    if _VAD_MODEL is not None:
+        return _VAD_MODEL
+    with _VAD_LOCK:
+        if _VAD_MODEL is None:
+            import silero_vad
+            _VAD_MODEL = silero_vad.load_silero_vad()
+    return _VAD_MODEL
 
 
 def compute_keep_intervals(
@@ -19,18 +34,58 @@ def compute_keep_intervals(
     pad_s: float = 0.10,
     top_db: float = 32.0,
     min_output_duration_s: float = 30.0,
+    offset_s: float = 0.0,
+    read_duration_s: float | None = None,
 ) -> List[Tuple[float, float]]:
     """Return (start, end) intervals to keep, removing dead-air silences > min_silence_s."""
     dur = max(1.0, float(clip_duration_s))
     try:
         import librosa
-        y, sr = librosa.load(str(wav_path), sr=16000, mono=True)
+        y, sr = librosa.load(
+            str(wav_path),
+            sr=16000,
+            mono=True,
+            offset=max(0.0, float(offset_s)),
+            duration=float(read_duration_s) if read_duration_s is not None else None,
+        )
         if len(y) < sr:
             return [(0.0, dur)]
-        raw_intervals = librosa.effects.split(y, top_db=top_db, frame_length=1024, hop_length=256)
+    except Exception as e:
+        logger.debug("Jump-cut audio load fallback: %s", e)
+        return [(0.0, dur)]
+
+    raw_intervals: List[Tuple[int, int]] = []
+    vad_intervals: List[Tuple[int, int]] = []
+    try:
+        import silero_vad
+        import torch
+
+        model = _get_silero_vad_model()
+        wav_tensor = torch.from_numpy(y).float()
+        ts_list = silero_vad.get_speech_timestamps(
+            wav_tensor,
+            model,
+            sampling_rate=16000,
+            min_silence_duration_ms=max(200, int(min_silence_s * 1000)),
+            speech_pad_ms=max(40, int(pad_s * 1000)),
+        )
+        vad_intervals = [(int(t["start"]), int(t["end"])) for t in ts_list]
+    except Exception as vad_err:
+        logger.debug("Silero VAD jump-cut fallback to librosa: %s", vad_err)
+
+    # Fuse Silero VAD (speech) + librosa (high-energy non-speech reactions like laughs/screams)
+    lib_intervals: List[Tuple[int, int]] = []
+    try:
+        # Use stricter top_db when VAD succeeded so only loud reaction bursts are added; full top_db on fallback
+        eff_top_db = min(top_db, 22.0) if vad_intervals else top_db
+        lib_intervals = [
+            (int(s), int(e))
+            for s, e in librosa.effects.split(y, top_db=eff_top_db, frame_length=1024, hop_length=256)
+        ]
     except Exception as e:
         logger.debug("Jump-cut librosa split fallback: %s", e)
-        return [(0.0, dur)]
+
+    raw_intervals = sorted(vad_intervals + lib_intervals, key=lambda pair: pair[0])
 
     if len(raw_intervals) == 0:
         return [(0.0, dur)]

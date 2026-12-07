@@ -71,6 +71,7 @@ class ActiveLiveSession:
     reaction_start_chunk: Optional[str] = None
     last_ai_call_time: float = 0.0
     clip_format: str = "40_60"
+    validated_chunks: dict[str, tuple[int, int]] = field(default_factory=dict)
 
 
 # Active background streaming sessions: streamer_id -> ActiveLiveSession
@@ -177,8 +178,8 @@ def start_buffer_recording(
             streamer_name, streamer_id, platform, bool(audio_url),
         )
         log_file = stream_buffer_dir / "ffmpeg_capture.log"
-        out = open(log_file, "a")
-        proc = subprocess.Popen(cmd, stdout=out, stderr=out)
+        with open(log_file, "a") as out:
+            proc = subprocess.Popen(cmd, stdout=out, stderr=out)
 
         session = ActiveLiveSession(
             streamer_id=streamer_id,
@@ -235,25 +236,28 @@ def clean_analysis_artifacts(analysis_dir: Path) -> None:
     """Removes temporary analysis video/audio/ass files to prevent storage buildup."""
     if not analysis_dir.exists():
         return
-    for filename in ["recent_window.mp4", "recent_window.wav", "concat_list.txt"]:
+    for filename in ["recent_window.mp4", "recent_window.wav", "concat_list.txt", "storyboard.jpg", "probe_1m.wav"]:
         (analysis_dir / filename).unlink(missing_ok=True)
-    for f in analysis_dir.glob("source_*.mp4"):
-        f.unlink(missing_ok=True)
-    for f in analysis_dir.glob("clip_*.ass"):
-        f.unlink(missing_ok=True)
+    for pattern in ("source_*.mp4", "source_jc_*.mp4", "clip_*.ass", "probe_frame_*.jpg", "jumpcut_*.wav", "hook_*"):
+        for f in analysis_dir.glob(pattern):
+            f.unlink(missing_ok=True)
 
 
 def purge_old_segments(buffer_dir: Path, max_segments: int = 10) -> List[Path]:
     """Maintain a rolling buffer window by keeping at most `max_segments` completed chunks."""
-    chunks = sorted(buffer_dir.glob("chunk_*.mp4"), key=lambda p: p.stat().st_mtime)
-    if len(chunks) > max_segments + 1:
-        excess = chunks[: len(chunks) - (max_segments + 1)]
-        for old_chunk in excess:
+    chunk_stats = sorted(
+        ((p, p.stat().st_mtime) for p in buffer_dir.glob("chunk_*.mp4")),
+        key=lambda item: item[1],
+    )
+    if len(chunk_stats) > max_segments + 1:
+        cut_idx = len(chunk_stats) - (max_segments + 1)
+        for old_chunk, _ in chunk_stats[:cut_idx]:
             try:
                 old_chunk.unlink(missing_ok=True)
             except Exception as e:
                 logger.debug("Failed to purge old chunk %s: %s", old_chunk, e)
-    return sorted(buffer_dir.glob("chunk_*.mp4"), key=lambda p: p.stat().st_mtime)
+        return [p for p, _ in chunk_stats[cut_idx:]]
+    return [p for p, _ in chunk_stats]
 
 
 def cleanup_orphaned_buffers(max_age_hours: int = 48) -> int:

@@ -34,13 +34,15 @@ def analyze_visual_actions(video_path: Path, sample_fps: int = 4) -> List[Dict[s
     frame_idx = 0
     
     while True:
+        frame_idx += 1
+        if frame_idx % frame_step != 0:
+            if not cap.grab():
+                break
+            continue
+
         ret, frame = cap.read()
         if not ret:
             break
-            
-        frame_idx += 1
-        if frame_idx % frame_step != 0:
-            continue
             
         t_sec = frame_idx / orig_fps
         m, s = divmod(int(t_sec), 60)

@@ -10,7 +10,7 @@ import subprocess
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,6 +37,7 @@ from .chat_tracker import get_chat_velocity_window
 from .context_trimmer import apply_context_preroll_and_postroll
 from .jump_cut_editor import apply_jump_cuts_ffmpeg, compute_keep_intervals, remap_segments_for_keep_intervals
 from .multimodal_signals import analyze_audio_prosody, analyze_facecam_arousal, build_storyboard_grid
+from .profanity_filter import censor_profanity_text, extract_profanity_intervals
 from .streamer_repository import record_event
 from .subtitles_and_titles import (
     _whisper_async_lock,
@@ -136,33 +137,22 @@ def _apply_cold_open_hook_and_sfx(
     line2: str,
 ) -> bool:
     """Prepend a 1.5-3.5s cold-open verdict hook with Cyan/White banner and transition SFX."""
-    import cv2
-    import numpy as np
     from PIL import Image, ImageDraw, ImageFont
 
     hook_dur = rel_end_s - rel_start_s
     if hook_dur < 1.2 or hook_dur > 4.5 or not (line1 or line2):
         return False
 
-    hook_raw = analysis_dir / f"hook_raw_{clip_dest.stem}.mp4"
-    hook_drawn = analysis_dir / f"hook_drawn_{clip_dest.stem}.mp4"
+    banner_png = analysis_dir / f"hook_banner_{clip_dest.stem}.png"
     hook_final = analysis_dir / f"hook_final_{clip_dest.stem}.mp4"
     concat_txt = analysis_dir / f"hook_concat_{clip_dest.stem}.txt"
     merged_out = analysis_dir / f"hook_merged_{clip_dest.stem}.mp4"
     sfx_out = analysis_dir / f"hook_sfx_{clip_dest.stem}.mp4"
 
     try:
-        subprocess.run(
-            [
-                _ffmpeg_path(), "-y",
-                "-ss", f"{rel_start_s:.2f}", "-t", f"{hook_dur:.2f}",
-                "-i", str(clip_dest),
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k",
-                str(hook_raw),
-            ],
-            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
+        w, h = ffprobe_video_size(clip_dest)
+        if w <= 0 or h <= 0:
+            w, h = 1080, 1920
 
         font_candidates = [
             "/System/Library/Fonts/Supplemental/Arial Black.ttf",
@@ -172,7 +162,7 @@ def _apply_cold_open_hook_and_sfx(
         font_path = next((p for p in font_candidates if Path(p).exists()), None)
         font_hook = ImageFont.truetype(font_path, 62) if font_path else ImageFont.load_default()
 
-        def _draw_stroked(draw_obj, text_val, cx, cy, fill_rgb):
+        def _draw_stroked(draw_obj, text_val, cx, cy, fill_rgba):
             fnt = font_hook
             if font_path:
                 sz = 62
@@ -184,33 +174,35 @@ def _apply_cold_open_hook_and_sfx(
                     sz -= 4
             bbox = draw_obj.textbbox((0, 0), text_val, font=fnt)
             tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-            draw_obj.text((cx - tw // 2, cy - th // 2), text_val, font=fnt, fill=fill_rgb, stroke_width=8, stroke_fill=(0, 0, 0))
+            draw_obj.text(
+                (cx - tw // 2, cy - th // 2),
+                text_val,
+                font=fnt,
+                fill=fill_rgba,
+                stroke_width=8,
+                stroke_fill=(0, 0, 0, 255),
+            )
 
-        cap = cv2.VideoCapture(str(hook_raw))
-        fps = cap.get(cv2.CAP_PROP_FPS) or 60.0
-        w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-        h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        writer = cv2.VideoWriter(str(hook_drawn), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
-        while True:
-            ok, frame = cap.read()
-            if not ok:
-                break
-            img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-            draw_obj = ImageDraw.Draw(img)
-            if line1:
-                _draw_stroked(draw_obj, line1.upper(), w // 2, 720, (56, 232, 255))
-            if line2:
-                _draw_stroked(draw_obj, line2.upper(), w // 2, 805, (255, 255, 255))
-            writer.write(cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR))
-        cap.release()
-        writer.release()
+        # Render the static RGBA banner once instead of running PIL over every video frame.
+        banner_img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        draw_obj = ImageDraw.Draw(banner_img)
+        if line1:
+            _draw_stroked(draw_obj, line1.upper(), w // 2, 720, (56, 232, 255, 255))
+        if line2:
+            _draw_stroked(draw_obj, line2.upper(), w // 2, 805, (255, 255, 255, 255))
+        banner_img.save(banner_png)
 
         subprocess.run(
             [
-                _ffmpeg_path(), "-y", "-i", str(hook_drawn), "-i", str(hook_raw),
-                "-map", "0:v:0", "-map", "1:a:0",
+                _ffmpeg_path(), "-y",
+                "-ss", f"{rel_start_s:.2f}", "-t", f"{hook_dur:.2f}",
+                "-i", str(clip_dest),
+                "-i", str(banner_png),
+                "-filter_complex", "[0:v][1:v]overlay=0:0:eof_action=repeat[vout]",
+                "-map", "[vout]", "-map", "0:a?",
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
                 "-r", "60", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0",
+                "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                 "-c:a", "aac", "-b:a", "192k",
                 str(hook_final),
             ],
@@ -244,7 +236,7 @@ def _apply_cold_open_hook_and_sfx(
         logger.warning("Cold-open hook stitch failed for %s: %s", clip_dest.name, hook_err)
         return False
     finally:
-        for tmp_p in (hook_raw, hook_drawn, hook_final, concat_txt, merged_out, sfx_out):
+        for tmp_p in (banner_png, hook_final, concat_txt, merged_out, sfx_out):
             tmp_p.unlink(missing_ok=True)
 
 
@@ -255,12 +247,25 @@ def _build_ffmpeg_render_cmd(
     subs_frag: Optional[str],
     has_audio: bool,
     encode_args: List[str],
+    censor_intervals: Optional[List[Tuple[float, float]]] = None,
 ) -> List[str]:
-    """Builds an FFmpeg render command, mixing in default BGM at 20% volume when available."""
+    """Builds an FFmpeg render command with optional BGM and profanity audio bleeps."""
     use_bgm = has_audio and DEFAULT_BGM_PATH.exists()
+    bleep_list = list(censor_intervals or []) if has_audio else []
+    use_bleep = len(bleep_list) > 0
+
     cmd = [_ffmpeg_path(), "-y", "-i", str(temp_source)]
+    next_idx = 1
+    bgm_idx = None
+    beep_idx = None
     if use_bgm:
         cmd.extend(["-stream_loop", "-1", "-i", str(DEFAULT_BGM_PATH)])
+        bgm_idx = next_idx
+        next_idx += 1
+    if use_bleep:
+        cmd.extend(["-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=44100"])
+        beep_idx = next_idx
+        next_idx += 1
 
     if mode == "complex":
         v_chain = f"{video_filter};[vout]{subs_frag}[v]" if subs_frag else video_filter
@@ -270,8 +275,23 @@ def _build_ffmpeg_render_cmd(
         v_chain = f"[0:v]{vf}[v]"
         v_out = "[v]"
 
-    if use_bgm:
-        a_chain = f"[1:a]volume={DEFAULT_BGM_VOLUME:.2f}[bgm];[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
+    if use_bgm or use_bleep:
+        a_parts: List[str] = []
+        mix_inputs: List[str] = []
+        if use_bleep:
+            expr = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in bleep_list)
+            a_parts.append(f"[0:a]volume='if({expr},0,1)':eval=frame[a_clean]")
+            a_parts.append(f"[{beep_idx}:a]volume='if({expr},0.16,0)':eval=frame[a_beep]")
+            mix_inputs.extend(["[a_clean]", "[a_beep]"])
+        else:
+            mix_inputs.append("[0:a]")
+        if use_bgm:
+            a_parts.append(f"[{bgm_idx}:a]volume={DEFAULT_BGM_VOLUME:.2f}[a_bgm]")
+            mix_inputs.append("[a_bgm]")
+        a_parts.append(
+            f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=2:normalize=0[aout]"
+        )
+        a_chain = ";".join(a_parts)
         cmd.extend(["-filter_complex", f"{v_chain};{a_chain}", "-map", v_out, "-map", "[aout]", "-c:a", "aac", "-b:a", "128k"])
     else:
         if mode == "complex" or subs_frag:
@@ -292,8 +312,9 @@ def _render_vertical_clip_ffmpeg(
     ass_path: Path,
     has_audio: bool,
     streamer_name: str,
+    censor_intervals: Optional[List[Tuple[float, float]]] = None,
 ) -> None:
-    """Render vertical 9:16 clip with burned ASS subtitles and 20% BGM, falling back cleanly if subtitle filter fails."""
+    """Render vertical 9:16 clip with burned ASS subtitles, profanity bleeps, and BGM."""
     video_filter = layout["video_filter"]
     mode = layout["mode"]
     escaped_ass = str(ass_path.resolve()).replace(":", "\\:").replace("'", "\\'")
@@ -316,7 +337,9 @@ def _render_vertical_clip_ffmpeg(
         str(clip_dest),
     ]
 
-    render_cmd = _build_ffmpeg_render_cmd(temp_source, video_filter, mode, subs_frag, has_audio, encode_args)
+    render_cmd = _build_ffmpeg_render_cmd(
+        temp_source, video_filter, mode, subs_frag, has_audio, encode_args, censor_intervals=censor_intervals
+    )
 
     try:
         subprocess.run(render_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
@@ -325,7 +348,9 @@ def _render_vertical_clip_ffmpeg(
             "Subtitle burn render failed for %s (rc=%s): %s. Rendering clean vertical layout without burned subs...",
             streamer_name, render_exc.returncode, (render_exc.stderr or "")[-300:],
         )
-        retry_cmd = _build_ffmpeg_render_cmd(temp_source, video_filter, mode, None, has_audio, encode_args)
+        retry_cmd = _build_ffmpeg_render_cmd(
+            temp_source, video_filter, mode, None, has_audio, encode_args, censor_intervals=censor_intervals
+        )
         subprocess.run(retry_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -352,21 +377,35 @@ async def _evaluate_buffer_inner(
     recent_clip_texts = await _load_recent_clip_state(db, session)
 
     now_ts = time.time()
-    chunks = sorted(session.buffer_dir.glob("chunk_*.mp4"), key=lambda p: p.stat().st_mtime)
-    if len(chunks) < 2:
+    chunk_items = sorted(
+        ((p, p.stat()) for p in session.buffer_dir.glob("chunk_*.mp4")),
+        key=lambda item: item[1].st_mtime,
+    )
+    if len(chunk_items) < 2:
         return []
 
-    valid_chunks = [c for c in chunks[:-1] if _is_valid_mp4(c)]
-    if len(valid_chunks) < 2:
-        return []
+    completed_items = chunk_items[:-1]
+    present_names = {p.name for p, _ in chunk_items}
+    for cached_name in list(session.validated_chunks.keys()):
+        if cached_name not in present_names:
+            session.validated_chunks.pop(cached_name, None)
 
-    # Only evaluate chunks completed AFTER the last evaluated batch (by mtime, zero gaps and zero overlaps).
+    # Filter completed chunks AFTER last evaluated batch first so we only ffprobe new chunks (and cache valid ones).
     if session.last_clipped_time:
-        fresh_chunks = [c for c in valid_chunks if c.stat().st_mtime > session.last_clipped_time]
+        candidate_items = [(c, st) for c, st in completed_items if st.st_mtime > session.last_clipped_time]
     elif session.last_clipped_chunk:
-        fresh_chunks = [c for c in valid_chunks if c.name > session.last_clipped_chunk]
+        candidate_items = [(c, st) for c, st in completed_items if c.name > session.last_clipped_chunk]
     else:
-        fresh_chunks = valid_chunks
+        candidate_items = completed_items
+
+    fresh_chunks: List[Path] = []
+    for c, st in candidate_items:
+        sig = (st.st_size, int(st.st_mtime))
+        if session.validated_chunks.get(c.name) == sig:
+            fresh_chunks.append(c)
+        elif await asyncio.to_thread(_is_valid_mp4, c):
+            session.validated_chunks[c.name] = sig
+            fresh_chunks.append(c)
 
     if len(fresh_chunks) < 8:
         logger.debug(
@@ -388,7 +427,8 @@ async def _evaluate_buffer_inner(
     # 1-minute local trigger check (0 AI quota): only merge window & call Gemini if the new 1-min chunk has real activity.
     probe_wav = analysis_dir / "probe_1m.wav"
     try:
-        probe_extract = subprocess.run(
+        probe_extract = await asyncio.to_thread(
+            subprocess.run,
             [_ffmpeg_path(), "-y", "-i", str(latest_chunk), "-vn", "-ac", "1", "-ar", "16000", str(probe_wav)],
             capture_output=True, text=True,
         )
@@ -405,7 +445,7 @@ async def _evaluate_buffer_inner(
         chunk_words = len(chunk_text.split())
         chunk_eval = score_clip_script(chunk_text, 60.0) if chunk_words >= 15 else {"dominant_trigger": "neutral"}
         chunk_flux = await asyncio.to_thread(
-            SensoryAnalyzer.compute_acoustic_spectral_flux, str(latest_chunk), 0.0, 10.0
+            SensoryAnalyzer.compute_acoustic_spectral_flux, str(probe_wav), 0.0, 10.0
         )
         if chunk_words < 30 and chunk_eval.get("dominant_trigger") == "neutral" and chunk_flux < 45.0:
             logger.info(
@@ -422,19 +462,22 @@ async def _evaluate_buffer_inner(
     finally:
         probe_wav.unlink(missing_ok=True)
 
-    # 3-frame visual check on the 1-min chunk (start=1s, mid=30s, end=58s)
+    # 3-frame visual check on the 1-min chunk (start=1s, mid=30s, end=58s) in parallel
     frame_paths = [
         analysis_dir / "probe_frame_start.jpg",
         analysis_dir / "probe_frame_mid.jpg",
         analysis_dir / "probe_frame_end.jpg",
     ]
     try:
-        for ts, fpath in zip(["1", "30", "58"], frame_paths):
-            subprocess.run(
+        await asyncio.gather(*(
+            asyncio.to_thread(
+                subprocess.run,
                 [_ffmpeg_path(), "-y", "-ss", ts, "-i", str(latest_chunk), "-vframes", "1", "-q:v", "4", str(fpath)],
                 capture_output=True,
                 timeout=10,
             )
+            for ts, fpath in zip(["1", "30", "58"], frame_paths)
+        ))
         if all(p.exists() for p in frame_paths):
             vision_agent = AntigravityDirectModel(model_name="antigravity:gemini-1.5-flash")
             vision_prompt = (
@@ -500,7 +543,8 @@ async def _evaluate_buffer_inner(
     merged_video = analysis_dir / "recent_window.mp4"
     merged_audio = analysis_dir / "recent_window.wav"
 
-    subprocess.run(
+    await asyncio.to_thread(
+        subprocess.run,
         [
             _ffmpeg_path(), "-y",
             "-f", "concat", "-safe", "0",
@@ -513,16 +557,12 @@ async def _evaluate_buffer_inner(
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
 
-    probe_cmd = [
-        _ffprobe_path(), "-v", "error", "-select_streams", "a",
-        "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(merged_video),
-    ]
-    probe_res = subprocess.run(probe_cmd, capture_output=True, text=True)
-    if not probe_res.stdout.strip():
+    if not await asyncio.to_thread(ffprobe_has_audio, merged_video):
         logger.debug("No audio track detected in live stream window for %s, skipping", session.streamer_name)
         return []
 
-    res = subprocess.run(
+    res = await asyncio.to_thread(
+        subprocess.run,
         [_ffmpeg_path(), "-y", "-i", str(merged_video), "-vn", "-ac", "1", "-ar", "16000", str(merged_audio)],
         capture_output=True, text=True,
     )
@@ -565,13 +605,21 @@ async def _evaluate_buffer_inner(
 
     full_transcript = "\n".join(transcript_lines)
 
-    try:
-        visual_events = await asyncio.to_thread(analyze_visual_actions, merged_video, 4)
-        visual_lines = [f"[{e['time']}] {e['type']}: {e['detail']}" for e in visual_events]
-        visual_summary = "\n".join(visual_lines) if visual_lines else "Stable stream camera motion with consistent posture."
-    except Exception as vis_err:
-        logger.warning("Visual action analysis failed for %s: %s", session.streamer_name, vis_err)
+    # Run visual action detection and storyboard contact sheet in parallel
+    storyboard_path = analysis_dir / "storyboard.jpg"
+    win_dur_s = max(60.0, float(len(eligible_chunks) * 60))
+    vis_task = asyncio.to_thread(analyze_visual_actions, merged_video, 4)
+    sb_task = asyncio.to_thread(build_storyboard_grid, merged_video, storyboard_path, win_dur_s)
+    vis_res, sb_res = await asyncio.gather(vis_task, sb_task, return_exceptions=True)
+
+    if isinstance(vis_res, Exception):
+        logger.warning("Visual action analysis failed for %s: %s", session.streamer_name, vis_res)
         visual_summary = "Visual tracking unavailable."
+    else:
+        visual_lines = [f"[{e['time']}] {e['type']}: {e['detail']}" for e in vis_res]
+        visual_summary = "\n".join(visual_lines) if visual_lines else "Stable stream camera motion with consistent posture."
+
+    has_storyboard = bool(sb_res) if not isinstance(sb_res, Exception) else False
 
     # Refresh channel analytics weak-supervision calibration (at most every 12h)
     try:
@@ -592,19 +640,16 @@ async def _evaluate_buffer_inner(
     else:
         chat_summary = "Live chat telemetry warming up or unavailable."
 
-    # 4x4 storyboard contact sheet so Gemini sees both the streamer's face and on-screen video/browser
-    storyboard_path = analysis_dir / "storyboard.jpg"
-    win_dur_s = max(60.0, float(len(eligible_chunks) * 60))
-    has_storyboard = await asyncio.to_thread(build_storyboard_grid, merged_video, storyboard_path, win_dur_s)
     storyboard_clause = (
         f"\nVISUAL STORYBOARD (4x4 grid across this window — use read_file to inspect {storyboard_path} so you can see what is on screen, whether they are reacting to a video/tweet or playing a game, and their facial expressions):\n"
         if has_storyboard
         else ""
     )
 
+    recent_titles_raw: List[str] = []
     try:
         recent_titles_q = await db.execute(
-            text("SELECT hook_title FROM generated_clips WHERE hook_title IS NOT NULL ORDER BY created_at DESC LIMIT 50")
+            text("SELECT hook_title FROM generated_clips WHERE hook_title IS NOT NULL ORDER BY created_at DESC LIMIT 100")
         )
         recent_titles_raw = list(dict.fromkeys(r[0] for r in recent_titles_q.fetchall() if r[0]))
         recent_titles_clause = "\n".join(f"- {t}" for t in recent_titles_raw[:20]) if recent_titles_raw else "None"
@@ -707,10 +752,11 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
     "debate_trigger_score": 82,
     "is_gameplay": false,
     "action_archetype": "Visual action type e.g. Chair Jump / Screaming / Sister Banter",
+    "censor_words": [],
     "reason": "Why this specific moment will explode in views"
   }}
 ]
-(Set "is_gameplay" to true if the streamer is actively playing a video game during this moment, or false if it is Just Chatting / IRL / commentary / reacting without active gameplay. ALWAYS read and judge the FULL transcript context of the moment from start to finish — never classify a topic or score virality from isolated words. STRICT "SO WHAT?" TEST: If the streamer is just talking about their own daily schedule, personal routine, eating dinner, taking calls, stream plans, or mundane life updates with NO external controversy, viral conflict, or universally relatable argument, classify content_mode="stream_chatter" and score virality_score <= 45 and self_contained_score <= 40. Score routine gameplay callouts "gameplay_callout" <= 55; reserve 80+ ONLY for self-contained reaction/opinion/story moments with a clear viral payoff.)
+(Set "is_gameplay" to true if the streamer is actively playing a video game during this moment, or false if it is Just Chatting / IRL / commentary / reacting without active gameplay. ALWAYS read and judge the FULL transcript context of the moment from start to finish — never classify a topic or score virality from isolated words. Set "censor_words" to [] for normal clips; ONLY list exact spoken words/phrases in this moment if they pose a YouTube Child Safety, self-harm, or severe policy-strike risk in context — never list innocent age/family words in harmless context. STRICT "SO WHAT?" TEST: If the streamer is just talking about their own daily schedule, personal routine, eating dinner, taking calls, stream plans, or mundane life updates with NO external controversy, viral conflict, or universally relatable argument, classify content_mode="stream_chatter" and score virality_score <= 45 and self_contained_score <= 40. Score routine gameplay callouts "gameplay_callout" <= 55; reserve 80+ ONLY for self-contained reaction/opinion/story moments with a clear viral payoff.)
 """
 
     session.last_ai_call_time = time.time()
@@ -789,10 +835,16 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
 
         sensory_metrics: Dict[str, Any] = {}
         try:
-            sensory_metrics = SensoryAnalyzer.analyze_sensory_features(
-                video_path=str(merged_video),
-                start_s=start_s,
-                clip_duration=min(10.0, duration),
+            sensory_metrics, facecam_metrics, prosody_metrics = await asyncio.gather(
+                asyncio.to_thread(
+                    SensoryAnalyzer.analyze_sensory_features,
+                    str(merged_video),
+                    start_s,
+                    min(10.0, duration),
+                    str(merged_audio),
+                ),
+                asyncio.to_thread(analyze_facecam_arousal, merged_video, start_s, min(60.0, duration)),
+                asyncio.to_thread(analyze_audio_prosody, merged_audio, start_s, min(60.0, duration)),
             )
             if sensory_metrics.get("is_passive_dead_air", False):
                 logger.info(
@@ -832,8 +884,6 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
                     )
 
             sensory_score = sensory_metrics.get("composite_sensory_score", 50.0)
-            facecam_metrics = await asyncio.to_thread(analyze_facecam_arousal, merged_video, start_s, min(60.0, duration))
-            prosody_metrics = await asyncio.to_thread(analyze_audio_prosody, merged_audio, start_s, min(60.0, duration))
             facecam_score = float(facecam_metrics.get("facecam_arousal_score", 50.0))
             prosody_score = float(prosody_metrics.get("prosody_score", 50.0))
             multimodal_sensory = (facecam_score * 0.45) + (prosody_score * 0.35) + (sensory_score * 0.20)
@@ -906,7 +956,10 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
             transcript=clip_transcript,
             reasoning=moment.get("reason") or "",
             db=db,
+            existing_titles=recent_titles_raw,
         )
+        if moment["hook_title"] and moment["hook_title"] not in recent_titles_raw:
+            recent_titles_raw.insert(0, moment["hook_title"])
 
         temp_source = analysis_dir / f"source_{clip_id[:8]}.mp4"
         extract_cmd = [
@@ -920,41 +973,43 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
             "-fflags", "+genpts",
             str(temp_source),
         ]
-        subprocess.run(extract_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        await asyncio.to_thread(
+            subprocess.run, extract_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
 
-        # Auto jump-cut silence removal (>0.45s dead-air gaps) + subtitle timestamp remapping
+        # Auto jump-cut silence removal (>0.45s dead-air gaps) directly from merged_audio + subtitle timestamp remapping
         clip_segments = segments
         clip_end_s = end_s
+        has_audio = await asyncio.to_thread(ffprobe_has_audio, temp_source)
         try:
-            clip_wav = analysis_dir / f"jumpcut_{clip_id[:8]}.wav"
-            subprocess.run(
-                [_ffmpeg_path(), "-y", "-i", str(temp_source), "-vn", "-ac", "1", "-ar", "16000", str(clip_wav)],
-                capture_output=True,
+            keep_intervals = await asyncio.to_thread(
+                compute_keep_intervals,
+                merged_audio,
+                duration,
+                offset_s=start_s,
+                read_duration_s=duration,
             )
-            if clip_wav.exists():
-                keep_intervals = await asyncio.to_thread(compute_keep_intervals, clip_wav, duration)
-                clip_wav.unlink(missing_ok=True)
-                if len(keep_intervals) > 1:
-                    jc_source = analysis_dir / f"source_jc_{clip_id[:8]}.mp4"
-                    has_aud = ffprobe_has_audio(temp_source)
-                    ok = await asyncio.to_thread(apply_jump_cuts_ffmpeg, temp_source, jc_source, keep_intervals, has_aud)
-                    if ok:
-                        jc_source.replace(temp_source)
-                        clip_segments = remap_segments_for_keep_intervals(segments, start_s, end_s, keep_intervals)
-                        new_dur = sum(e - s for s, e in keep_intervals)
-                        logger.info(
-                            "Applied %d auto jump-cuts for %s (%.1fs -> %.1fs)",
-                            len(keep_intervals) - 1, session.streamer_name, duration, new_dur,
-                        )
-                        duration = new_dur
-                        clip_end_s = start_s + new_dur
+            if len(keep_intervals) > 1:
+                jc_source = analysis_dir / f"source_jc_{clip_id[:8]}.mp4"
+                ok = await asyncio.to_thread(apply_jump_cuts_ffmpeg, temp_source, jc_source, keep_intervals, has_audio)
+                if ok:
+                    jc_source.replace(temp_source)
+                    clip_segments = remap_segments_for_keep_intervals(segments, start_s, end_s, keep_intervals)
+                    new_dur = sum(e - s for s, e in keep_intervals)
+                    logger.info(
+                        "Applied %d auto jump-cuts for %s (%.1fs -> %.1fs)",
+                        len(keep_intervals) - 1, session.streamer_name, duration, new_dur,
+                    )
+                    duration = new_dur
+                    clip_end_s = start_s + new_dur
         except Exception as jc_err:
             logger.debug("Auto jump-cut skipped for %s: %s", session.streamer_name, jc_err)
 
-        src_w, src_h = ffprobe_video_size(temp_source)
+        src_w, src_h = await asyncio.to_thread(ffprobe_video_size, temp_source)
         logger.info("Source video dimensions for %s: %dx%d", session.streamer_name, src_w, src_h)
 
-        layout = build_live_clip_layout(
+        layout = await asyncio.to_thread(
+            build_live_clip_layout,
             clip_format=getattr(session, "clip_format", "40_60") or "40_60",
             video_path=temp_source,
             src_w=src_w,
@@ -964,6 +1019,21 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
         )
         caption_y = layout.get("caption_y", 0.85)
 
+        extra_censor_words = [
+            str(w).strip() for w in (moment.get("censor_words") or []) if str(w).strip()
+        ]
+        censor_intervals = extract_profanity_intervals(
+            clip_segments,
+            start_s,
+            clip_end_s,
+            extra_censor_phrases=extra_censor_words,
+        )
+        if censor_intervals:
+            logger.info(
+                "Profanity/risk filter matched %d audio interval(s) for %s",
+                len(censor_intervals), session.streamer_name,
+            )
+
         ass_path = analysis_dir / f"clip_{clip_id[:8]}.ass"
         build_live_clip_ass(
             segments=clip_segments,
@@ -972,9 +1042,9 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
             hook_title=moment.get("hook_title") or "",
             output_ass=ass_path,
             caption_y=caption_y if caption_y is not None else 0.82,
+            extra_censor_phrases=extra_censor_words,
         )
 
-        has_audio = ffprobe_has_audio(temp_source)
         await asyncio.to_thread(
             _render_vertical_clip_ffmpeg,
             temp_source,
@@ -983,6 +1053,7 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
             ass_path,
             has_audio,
             session.streamer_name,
+            censor_intervals,
         )
 
         # Post-render verification: ensure the host streamer's face is actually in the top tile.
@@ -1004,12 +1075,13 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
             repaired_caption_y = repaired_layout.get("caption_y", caption_y)
             if repaired_caption_y != caption_y:
                 build_live_clip_ass(
-                    segments=segments,
+                    segments=clip_segments,
                     start_s=start_s,
-                    end_s=end_s,
+                    end_s=clip_end_s,
                     hook_title=moment.get("hook_title") or "",
                     output_ass=ass_path,
                     caption_y=repaired_caption_y if repaired_caption_y is not None else 0.82,
+                    extra_censor_phrases=extra_censor_words,
                 )
             await asyncio.to_thread(
                 _render_vertical_clip_ffmpeg,
@@ -1019,6 +1091,7 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
                 ass_path,
                 has_audio,
                 session.streamer_name,
+                censor_intervals,
             )
             face_verification = await asyncio.to_thread(
                 verify_rendered_clip_face_layout,
@@ -1036,8 +1109,14 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
         try:
             co_start_str = str(moment.get("cold_open_start") or "").strip()
             co_end_str = str(moment.get("cold_open_end") or "").strip()
-            co_l1 = str(moment.get("cold_open_line1") or "").strip()
-            co_l2 = str(moment.get("cold_open_line2") or "").strip()
+            co_l1 = censor_profanity_text(
+                str(moment.get("cold_open_line1") or "").strip(),
+                extra_censor_phrases=extra_censor_words,
+            )
+            co_l2 = censor_profanity_text(
+                str(moment.get("cold_open_line2") or "").strip(),
+                extra_censor_phrases=extra_censor_words,
+            )
             if co_start_str and co_end_str and (co_l1 or co_l2):
                 co_abs_start = _to_sec(co_start_str)
                 co_abs_end = _to_sec(co_end_str)
@@ -1068,8 +1147,14 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
             face_verification.get("repaired"),
         )
 
-        hook_title_clean = moment.get("hook_title") or f"Highlight from {session.streamer_name}"
-        thumbnail_hook_clean = moment.get("thumbnail_hook") or hook_title_clean
+        hook_title_clean = censor_profanity_text(
+            moment.get("hook_title") or f"Highlight from {session.streamer_name}",
+            extra_censor_phrases=extra_censor_words,
+        )
+        thumbnail_hook_clean = censor_profanity_text(
+            moment.get("thumbnail_hook") or hook_title_clean,
+            extra_censor_phrases=extra_censor_words,
+        )
         streamer_tags = get_streamer_tags(session.streamer_name)
         try:
             strip_and_embed_video_metadata(
@@ -1142,7 +1227,10 @@ Respond ONLY with a JSON array of objects (score each moment honestly 0-100; do 
                 "score": score,
                 "hook_title": hook_title_clean,
                 "reason": moment.get("reason") or "Standout live moment",
-                "text": moment.get("hook") or "",
+                "text": censor_profanity_text(
+                    moment.get("hook") or "",
+                    extra_censor_phrases=extra_censor_words,
+                ),
                 "clip_order": next_order,
                 "wf_meta": json.dumps(clip_workflow_meta),
             },

@@ -100,6 +100,8 @@ class YouTubeUploadWorker:
         self.compliance_audit_interval = 3 * 3600  # 3 hours
         self.last_uploaded_streamer: Optional[str] = None
         self.daily_limit_active_until = 0.0
+        self._yt_live_titles_cache: set[str] = set()
+        self._yt_live_titles_ts: float = 0.0
 
     def get_current_slot(self) -> Optional[Dict[str, Any]]:
         """Returns the currently active slot definition if now_est falls inside it."""
@@ -212,23 +214,30 @@ class YouTubeUploadWorker:
             for ur in up_res.fetchall():
                 if ur[0]:
                     uploaded_titles_norm.add(_norm_title(ur[0]))
-            try:
-                ytdlp_bin = BACKEND_DIR / ".venv" / "bin" / "yt-dlp"
-                yt_cmd = str(ytdlp_bin) if ytdlp_bin.exists() else "yt-dlp"
-                yt_out = subprocess.run(
-                    [yt_cmd, "--flat-playlist", "--playlist-end", "100", "--dump-json", "--no-warnings", "https://www.youtube.com/@ASMONDADDY/shorts"],
-                    capture_output=True, text=True, timeout=20,
-                )
-                for yline in yt_out.stdout.splitlines():
-                    if yline.strip():
-                        try:
-                            yt_title = json.loads(yline).get("title") or ""
-                            if yt_title:
-                                uploaded_titles_norm.add(_norm_title(yt_title))
-                        except Exception:
-                            pass
-            except Exception as yt_chk_err:
-                logger.debug("Live YouTube title check fallback: %s", yt_chk_err)
+            now_mono = time.monotonic()
+            if now_mono - self._yt_live_titles_ts >= 600.0 or not self._yt_live_titles_cache:
+                try:
+                    ytdlp_bin = BACKEND_DIR / ".venv" / "bin" / "yt-dlp"
+                    yt_cmd = str(ytdlp_bin) if ytdlp_bin.exists() else "yt-dlp"
+                    yt_out = await asyncio.to_thread(
+                        subprocess.run,
+                        [yt_cmd, "--flat-playlist", "--playlist-end", "100", "--dump-json", "--no-warnings", "https://www.youtube.com/@ASMONDADDY/shorts"],
+                        capture_output=True, text=True, timeout=20,
+                    )
+                    fresh_yt_titles: set[str] = set()
+                    for yline in yt_out.stdout.splitlines():
+                        if yline.strip():
+                            try:
+                                yt_title = json.loads(yline).get("title") or ""
+                                if yt_title:
+                                    fresh_yt_titles.add(_norm_title(yt_title))
+                            except Exception:
+                                pass
+                    self._yt_live_titles_cache = fresh_yt_titles
+                    self._yt_live_titles_ts = now_mono
+                except Exception as yt_chk_err:
+                    logger.debug("Live YouTube title check fallback: %s", yt_chk_err)
+            uploaded_titles_norm.update(self._yt_live_titles_cache)
 
             valid_candidates = []
             for row in rows:
@@ -502,6 +511,7 @@ class YouTubeUploadWorker:
                     },
                 )
                 self.last_upload_time = time.time()
+                self._yt_live_titles_cache.add(re.sub(r"[^a-z0-9]+", " ", title.lower().replace("#shorts", "")).strip())
                 streamer = clip.get("streamer") or clip.get("workflow_meta", {}).get("streamer")
                 if streamer:
                     self.last_uploaded_streamer = streamer.lower()
