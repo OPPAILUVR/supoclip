@@ -15,6 +15,7 @@ import logging
 import os
 import time
 import uuid
+from pathlib import Path
 from typing import Annotated, Any, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -620,7 +621,7 @@ async def _plan_edit_antigravity(context: str) -> EditPlan:
     prompt = f"{local_system}\n\nUser Request & Context:\n{context}\n\nReturn valid JSON EditPlan only."
 
     loop = asyncio.get_running_loop()
-    agentapi_bin = "/Users/luv/.gemini/antigravity/bin/agentapi"
+    agentapi_bin = str(Path.home() / ".gemini" / "antigravity" / "bin" / "agentapi")
     if not Path(agentapi_bin).exists():
         import shutil
         agentapi_bin = shutil.which("agentapi") or "agentapi"

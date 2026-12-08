@@ -29,7 +29,7 @@ from src.utils.video_metadata import build_viral_youtube_description, format_cle
 PROFILE_DIR = BACKEND_DIR / "browser_data" / "youtube_profile"
 COOKIES_FILE = BACKEND_DIR / "browser_data" / "youtube_cookies.json"
 STATE_FILE = BACKEND_DIR / "browser_data" / "storage_state.json"
-DB_URL = "postgresql+asyncpg://luv@localhost:5432/supoclip"
+DB_URL = os.environ.get("DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/supoclip")
 
 def bring_to_front():
     for script in (

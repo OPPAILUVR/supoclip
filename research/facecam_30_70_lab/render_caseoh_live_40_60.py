@@ -6,8 +6,8 @@ OUT_H = 1920
 CONTENT_H = 1152  # 60% of 1920
 FACECAM_H = 768   # 40% of 1920
 
-input_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/backend/uploads/live_buffers/09849f5b-6b0e-40d8-bed2-dc3f7bc1cb1b/chunk_0060.mp4"
-output_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/research/facecam_30_70_lab/caseoh_live_40_60_30s.mp4"
+input_video = "backend/uploads/live_buffers/09849f5b-6b0e-40d8-bed2-dc3f7bc1cb1b/chunk_0060.mp4"
+output_video = "research/facecam_30_70_lab/caseoh_live_40_60_30s.mp4"
 
 # 1. Top 60% Content (1080 x 1152)
 # Dead center crop of GTA 6 standoff

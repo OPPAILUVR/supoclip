@@ -102,9 +102,9 @@ Every new creator automatically inherits the full multimodal computer vision ana
 
 | Pipeline Component | Status | Implementation Details |
 | :--- | :--- | :--- |
-| **CV Motion & Facial Emotion** | Active | Farneback optical flow & mouth aspect ratio in [`motion_analyzer.py`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backend/src/utils/motion_analyzer.py) |
-| **Universal Virality Matrix** | Active | Unified prompt in [`live_stream_service.py`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backend/src/services/live_stream_service.py) & [`ai.py`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backend/src/ai.py) |
-| **Dynamic SEO Tagging** | Active | Dynamically generates tags for any creator in [`video_metadata.py`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backend/src/utils/video_metadata.py) |
+| **CV Motion & Facial Emotion** | Active | Farneback optical flow & mouth aspect ratio in [`motion_analyzer.py`](backend/src/utils/motion_analyzer.py) |
+| **Universal Virality Matrix** | Active | Unified prompt in [`live_stream_service.py`](backend/src/services/live_stream_service.py) & [`ai.py`](backend/src/ai.py) |
+| **Dynamic SEO Tagging** | Active | Dynamically generates tags for any creator in [`video_metadata.py`](backend/src/utils/video_metadata.py) |
 | **Metadata Scrubber** | Active | `-map_metadata -1 -fflags +bitexact` embedded as default across all pipelines |
 | **Live Stream Worker** | Running | PID `34144` monitoring live broadcasts with full unified matrix |
 | **Headless Scheduler** | Running | PID `33945` uploading top viral clips every ~2 hours with random temporal jitter |

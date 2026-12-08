@@ -8,8 +8,8 @@ OUT_H = 1920
 CONTENT_H = 1344  # 70% of 1920
 FACECAM_H = 576   # 30% of 1920
 
-input_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/research/sample_asmon_raw.mp4"
-output_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/research/facecam_30_70_lab/test_30_70_center_render.mp4"
+input_video = "research/sample_asmon_raw.mp4"
+output_video = "research/facecam_30_70_lab/test_30_70_center_render.mp4"
 
 # 1. SCREEN / GAMEPLAY CROP: Dead Center of the stream
 # 1920x1080 input. Center is at x = 960.

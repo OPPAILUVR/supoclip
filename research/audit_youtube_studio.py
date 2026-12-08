@@ -6,13 +6,15 @@ Deep YouTube Studio Content & Analytics Auditor (Robust JS Evaluation).
 import asyncio
 import json
 import logging
+import os
+import re
 from pathlib import Path
 from playwright.async_api import async_playwright
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("StudioAuditor")
 
-BACKEND_DIR = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/backend")
+BACKEND_DIR = Path(__file__).resolve().parent.parent / "backend"
 PROFILE_DIR = BACKEND_DIR / "browser_data" / "youtube_profile"
 COOKIES_FILE = BACKEND_DIR / "browser_data" / "youtube_cookies.json"
 OUTPUT_JSON = BACKEND_DIR / "browser_data" / "youtube_studio_audit.json"
@@ -61,7 +63,16 @@ async def audit():
 
         try:
             logger.info("Navigating to YouTube Studio...")
-            await page.goto("https://studio.youtube.com/channel/UCfSSIQbWKw7Pl6jCdHD_rxg/videos/short", wait_until="domcontentloaded")
+            channel_id = os.getenv("YOUTUBE_CHANNEL_ID", "").strip()
+            if not channel_id:
+                await page.goto("https://studio.youtube.com", wait_until="domcontentloaded")
+                await asyncio.sleep(3)
+                m = re.search(r"/channel/([^/?#]+)", page.url or "")
+                channel_id = m.group(1) if m else ""
+            if not channel_id:
+                logger.error("Could not resolve YouTube Studio channel ID. Set YOUTUBE_CHANNEL_ID or sign in.")
+                return
+            await page.goto(f"https://studio.youtube.com/channel/{channel_id}/videos/short", wait_until="domcontentloaded")
             await asyncio.sleep(6)
 
             # Take screenshot of the top of the table
@@ -143,7 +154,7 @@ async def audit():
                 })
 
             final_report = {
-                "channel_id": "UCfSSIQbWKw7Pl6jCdHD_rxg",
+                "channel_id": channel_id,
                 "audited_at": asyncio.get_event_loop().time(),
                 "total_rows_found": len(rows_data),
                 "videos": detailed_videos

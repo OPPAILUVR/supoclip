@@ -6,8 +6,8 @@ OUT_H = 1920
 CONTENT_H = 1344  # 70% of 1920
 FACECAM_H = 576   # 30% of 1920
 
-input_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/backend/uploads/live_buffers/09849f5b-6b0e-40d8-bed2-dc3f7bc1cb1b/chunk_0000.mp4"
-output_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/research/facecam_30_70_lab/caseoh_30_70_10pct_squeezed.mp4"
+input_video = "backend/uploads/live_buffers/09849f5b-6b0e-40d8-bed2-dc3f7bc1cb1b/chunk_0000.mp4"
+output_video = "research/facecam_30_70_lab/caseoh_30_70_10pct_squeezed.mp4"
 
 # 1. SCREEN / GAMEPLAY: Squeezed exactly 10% from the previous version
 # In previous version: height was 1344.

@@ -1,14 +1,5 @@
 {
-  "updated_at": 1796621399.141972,
-  "matched_clips": 6,
-  "overall_median_views": 1042.5,
-  "topic_bonuses": {
-    "creator_internet_drama": -0.4,
-    "politics_society": -1.6,
-    "crime_justice_karen": 0.7
-  },
-  "duration_bonuses": {
-    "120_175": -0.5,
-    "60_120": 0.4
-  }
+  "updated_at": 0,
+  "topic_bonuses": {},
+  "duration_bonuses": {}
 }

@@ -2,9 +2,9 @@ import json
 import yt_dlp
 from pathlib import Path
 
-COOKIE_FILE = "/Users/luv/.gemini/antigravity/scratch/supoclip/backend/browser_data/youtube_cookies.txt"
-RAW_PATH = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/asmongold_commentary_study/dataset_raw.json")
-ENRICHED_PATH = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/asmongold_commentary_study/dataset_enriched.json")
+COOKIE_FILE = "backend/browser_data/youtube_cookies.txt"
+RAW_PATH = Path("research/asmongold_commentary_study/dataset_raw.json")
+ENRICHED_PATH = Path("research/asmongold_commentary_study/dataset_enriched.json")
 
 existing = {x["id"]: x for x in json.loads(RAW_PATH.read_text())}
 

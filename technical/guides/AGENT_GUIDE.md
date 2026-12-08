@@ -75,7 +75,7 @@ Configured in `backend/src/services/youtube_auto_scheduler.py` & `backend/src/se
   * Cross-checked against all historical titles in PostgreSQL (`generated_clips`).
   * If a generic or repetitive title is detected, Gemini generates a bespoke 3-to-7 word curiosity-gap title derived from the live transcript.
 * **Metadata & Takedown Notice**:
-  * Default removal email: `luv5668tyagi@gmail.com`.
+  * Default removal email: configurable via `TAKEDOWN_EMAIL` in `.env`.
   * Automatic FFmpeg stripping of previous encoder metadata and embedding of clean SEO tags and streamer credits.
 
 ---

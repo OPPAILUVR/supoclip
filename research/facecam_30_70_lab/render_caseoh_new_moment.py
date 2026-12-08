@@ -6,8 +6,8 @@ OUT_H = 1920
 CONTENT_H = 1344
 FACECAM_H = 576
 
-input_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/backend/uploads/live_buffers/09849f5b-6b0e-40d8-bed2-dc3f7bc1cb1b/chunk_0018.mp4"
-output_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/research/facecam_30_70_lab/caseoh_new_moment_30s.mp4"
+input_video = "backend/uploads/live_buffers/09849f5b-6b0e-40d8-bed2-dc3f7bc1cb1b/chunk_0018.mp4"
+output_video = "research/facecam_30_70_lab/caseoh_new_moment_30s.mp4"
 
 game_w = 964
 game_h = 1080

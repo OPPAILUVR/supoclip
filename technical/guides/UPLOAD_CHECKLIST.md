@@ -44,10 +44,10 @@ If any check fails, the clip is **held locally** and the failure is logged. No v
 - [ ] **High-CTR 9:16 Thumbnail generated** — YuNet face-aware peak-emotion climax frame selection, multi-color 3D Impact bold typography, cinematic gradient contrast backing, curved neon attention arrow, red reaction pill badge, strict 1080x1920.
 - [ ] **Thumbnail was attached** — uploaded and attached directly to the YouTube Studio video entry.
 
-## 6. Allowed Streamers
+## 6. Allowed & Blocked Streamers (User-Configurable)
 
-- [ ] **Streamer is approved or actively tracked** — streamer matches an active monitored streamer in PostgreSQL `live_streamers` (e.g. `asmong`, `caseoh`, `ishowspeed`, `kai`) or the approved roster.
-- [ ] **Blocked streamers rejected** — explicitly blocked/removed streamers (`botez`, `xqc`, `jynxzi`, `adinross`) are rejected.
+- [ ] **Streamer is approved or actively tracked** — streamer matches an active monitored streamer in PostgreSQL `live_streamers` or optional `APPROVED_STREAMERS` in `.env`.
+- [ ] **Blocked streamers rejected** — any streamer handle/name listed in optional `BLOCKED_STREAMERS` in `.env` is rejected.
 
 ## 7. Visibility & Draft Prevention
 
@@ -58,10 +58,10 @@ If any check fails, the clip is **held locally** and the failure is logged. No v
 
 ## 8. Upload Cadence & Schedule
 
-- [ ] **2-2-2 Peak Virality Schedule** (6 videos/day total for US & Canada EST audience):
+- [ ] **2-1-1 Peak Virality Schedule** (4 videos/day total for US & Canada EST audience):
   - **Slot 1 (Early Morning)**: 05:30 – 07:00 EST (2 videos, ~35 min apart)
-  - **Slot 2 (Midday / Lunch)**: 13:00 – 14:30 EST (2 videos, ~35 min apart)
-  - **Slot 3 (Prime Night)**: 22:00 – 23:30 EST (2 videos, ~35 min apart)
+  - **Slot 2 (Midday / Lunch)**: 13:00 – 14:30 EST (1 video)
+  - **Slot 3 (Prime Night)**: 22:00 – 23:30 EST (1 video)
 - [ ] **Selection Rule** — unuploaded clips selected strictly by highest calibrated virality score first, interleaving streamers to prevent audience fatigue.
 
 ## 9. No Duplicates

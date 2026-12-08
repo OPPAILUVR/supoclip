@@ -531,14 +531,14 @@ class AntigravityDirectModel(Model):
             combined_prompt += "\n\nRespond with valid JSON only."
 
         loop = asyncio.get_running_loop()
-        agentapi_bin = "/Users/luv/.gemini/antigravity/bin/agentapi"
+        agentapi_bin = str(Path.home() / ".gemini" / "antigravity" / "bin" / "agentapi")
         if not Path(agentapi_bin).exists():
             import shutil
             agentapi_bin = shutil.which("agentapi") or "agentapi"
 
         def _invoke():
             env = dict(os.environ)
-            hub_dir = Path("/Users/luv/.gemini/antigravity/daemon")
+            hub_dir = Path.home() / ".gemini" / "antigravity" / "daemon"
             if hub_dir.exists():
                 hub_files = sorted(hub_dir.glob("hub_*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
                 for hf in hub_files:

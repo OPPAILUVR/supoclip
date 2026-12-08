@@ -21,8 +21,8 @@ import time
 import subprocess
 from pathlib import Path
 
-STUDY_DIR = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/gta_study")
-PYTHON_BIN = "/Users/luv/.gemini/antigravity/scratch/supoclip/backend/.venv/bin/python"
+STUDY_DIR = Path("research/gta_study")
+PYTHON_BIN = "backend/.venv/bin/python"
 PROCESSOR_SCRIPT = STUDY_DIR / "batch_frame_processor.py"
 LOG_FILE = STUDY_DIR / "session_orchestrator.log"
 

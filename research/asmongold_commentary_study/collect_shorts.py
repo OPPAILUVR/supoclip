@@ -2,8 +2,8 @@ import json
 import yt_dlp
 from pathlib import Path
 
-COOKIE_FILE = "/Users/luv/.gemini/antigravity/scratch/supoclip/backend/browser_data/youtube_cookies.txt"
-OUT_PATH = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/asmongold_commentary_study/dataset_raw.json")
+COOKIE_FILE = "backend/browser_data/youtube_cookies.txt"
+OUT_PATH = Path("research/asmongold_commentary_study/dataset_raw.json")
 
 ydl_opts = {
     "quiet": True,

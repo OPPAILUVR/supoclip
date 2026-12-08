@@ -1,7 +1,7 @@
 import re, json, subprocess
 from pathlib import Path
 
-STUDY_DIR = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/asmongold_commentary_study")
+STUDY_DIR = Path("research/asmongold_commentary_study")
 subs_dir = STUDY_DIR / "subs"
 frames_dir = STUDY_DIR / "frames"
 frames_dir.mkdir(parents=True, exist_ok=True)
@@ -70,7 +70,7 @@ for srt in sorted(subs_dir.glob("*.srt")):
 (STUDY_DIR / "srt_transcripts.json").write_text(json.dumps(out, indent=2))
 
 # Extract 1s, 30%, 60%, 90% frames from downloaded videos
-for vdir in [STUDY_DIR / "videos", Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/livestreams_memes_study/videos")]:
+for vdir in [STUDY_DIR / "videos", Path("research/livestreams_memes_study/videos")]:
     for mp4 in sorted(vdir.glob("*.mp4")):
         vid = mp4.stem
         # Get duration via ffprobe

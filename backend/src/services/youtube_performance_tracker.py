@@ -10,6 +10,7 @@ Tracks real-world performance of published Shorts:
 import json
 import logging
 import os
+import shutil
 import subprocess
 import time
 from datetime import datetime, timezone, timedelta
@@ -21,7 +22,9 @@ from ..database import AsyncSessionLocal
 
 logger = logging.getLogger(__name__)
 
-MEMORY_FILE = Path(__file__).resolve().parent.parent.parent.parent / "technical" / "audits" / "AGY_SYSTEM_MEMORY.json"
+_BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
+_LOCAL_MEMORY_FILE = _BACKEND_DIR / "technical" / "audits" / "AGY_SYSTEM_MEMORY.json"
+MEMORY_FILE = _LOCAL_MEMORY_FILE if _LOCAL_MEMORY_FILE.exists() else (_BACKEND_DIR.parent / "technical" / "audits" / "AGY_SYSTEM_MEMORY.json")
 
 
 class YouTubePerformanceTracker:
@@ -84,8 +87,10 @@ class YouTubePerformanceTracker:
     def fetch_video_live_metrics(cls, video_url_or_id: str) -> Optional[Dict[str, Any]]:
         """Fetches live public view count, likes, and comments via lightweight yt-dlp probe."""
         try:
+            ytdlp_bin = _BACKEND_DIR / ".venv" / "bin" / "yt-dlp"
+            ytdlp_cmd = str(ytdlp_bin) if ytdlp_bin.exists() else (shutil.which("yt-dlp") or "yt-dlp")
             cmd = [
-                "/opt/homebrew/bin/yt-dlp",
+                ytdlp_cmd,
                 "--dump-json",
                 "--no-warnings",
                 "--skip-download",

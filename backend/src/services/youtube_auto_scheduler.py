@@ -43,7 +43,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("YouTubeScheduler")
 
-DB_URL = "postgresql+asyncpg://luv@localhost:5432/supoclip"
+DB_URL = os.environ.get("DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/supoclip")
 
 POST_UPLOAD_VERIFY_DELAY_SECONDS = int(os.environ.get("POST_UPLOAD_VERIFY_DELAY_SECONDS", 300)) # 5 minutes default
 MAX_POST_UPLOAD_RETRIES = int(os.environ.get("MAX_POST_UPLOAD_RETRIES", 3))
@@ -578,13 +578,8 @@ async def process_single_upload_cycle(engine, clip=None, retry_count: int = 0):
         return False
 
     title = clip["title"] or "Live Stream Highlight"
-    # Identify streamer from filename or workflow meta
+    # Identify streamer from workflow metadata
     streamer = clip["workflow_meta"].get("streamer") or "Streamer"
-    if streamer == "Streamer":
-        for name in ["Speed", "xQc", "Botez", "Asmongold", "Adin", "Kai"]:
-            if name.lower() in title.lower() or name.lower() in clip["filename"].lower():
-                streamer = name
-                break
 
     # Guarantee 100% Unique, Non-Repetitive Title
     title = await ensure_unique_viral_title(engine, clip, streamer)

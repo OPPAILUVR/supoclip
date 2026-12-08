@@ -52,18 +52,18 @@ Our OpenCV optical flow and facial analysis on sample videos revealed the physic
 ## 3. Production Upgrades Deployed to SupoClip
 
 ### A. Full Backup & 1-Click Restore Point
-* **Backup Directory**: [`backups/backup_before_viral_engine_20261115_003920/`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backups/backup_before_viral_engine_20261115_003920/)
+* **Backup Directory**: [`backups/backup_before_viral_engine_20261115_003920/`](backups/backup_before_viral_engine_20261115_003920/)
 * **Git Branch**: `backup-viral-upgrade-20261115_003920`
-* **1-Click Restore Script**: [`backups/backup_before_viral_engine_20261115_003920/restore.sh`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backups/backup_before_viral_engine_20261115_003920/restore.sh)
+* **1-Click Restore Script**: [`backups/backup_before_viral_engine_20261115_003920/restore.sh`](backups/backup_before_viral_engine_20261115_003920/restore.sh)
 
 ### B. Multi-Modal Vision & Speech Clipper
-* **File**: [`backend/src/utils/motion_analyzer.py`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backend/src/utils/motion_analyzer.py)
+* **File**: [`backend/src/utils/motion_analyzer.py`](backend/src/utils/motion_analyzer.py)
 * Automatically samples live buffer frames at 4 FPS to detect chair jumps, desk slams, open-mouth screams, and laughs in **under 1 second**.
 * Injects these visual action cues into Gemini Flash alongside Whisper transcripts for multi-modal moment evaluation.
 
 ### C. Default Metadata Stripping & Fresh SEO Embedding Tool
-* **File**: [`backend/src/utils/video_metadata.py`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backend/src/utils/video_metadata.py)
-* **CLI Tool**: [`backend/scripts/prepare_clip_for_youtube.py`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backend/scripts/prepare_clip_for_youtube.py)
+* **File**: [`backend/src/utils/video_metadata.py`](backend/src/utils/video_metadata.py)
+* **CLI Tool**: [`backend/scripts/prepare_clip_for_youtube.py`](backend/scripts/prepare_clip_for_youtube.py)
 * **Default Pipeline**: Every generated clip automatically has its old encoder/stream metadata deleted (`-map_metadata -1`) and replaced with high-CTR YouTube metadata (`title`, `artist`, `comment` hashtags, `description`) directly embedded into the MP4 file.
 * **Streamer-Specific Tag Packs**: Automatically injects verified tag dictionaries (`#ishowspeed`, `#adinross`, `#botez`, `#xqc`, `#kaicenat`, `#asmongold`).
 

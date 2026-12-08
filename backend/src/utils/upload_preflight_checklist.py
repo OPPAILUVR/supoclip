@@ -25,9 +25,14 @@ from typing import Dict, Any, List, Optional, Tuple
 
 logger = logging.getLogger("PreflightChecklist")
 
-# ─── Section 6: Approved streamers (ONLY these are allowed) ───
-APPROVED_STREAMERS = {"ishowspeed", "asmong", "asmongold", "kai", "kaicenat", "caseoh", "caseoh_", "xqc", "xqcow", "nick", "nickeh30"}
-BLOCKED_STREAMERS = {"botez", "jynxzi", "adinross"}
+# ─── Section 6: Streamer Allow / Block Filtering (User-Configurable via .env) ───
+def _parse_csv_env(name: str) -> set[str]:
+    raw = os.environ.get(name, "")
+    return {item.strip().lower().lstrip("@") for item in raw.split(",") if item.strip()}
+
+
+APPROVED_STREAMERS: set[str] = _parse_csv_env("APPROVED_STREAMERS")
+BLOCKED_STREAMERS: set[str] = _parse_csv_env("BLOCKED_STREAMERS")
 
 
 def _is_streamer_in_db(streamer_name: str) -> bool:
@@ -36,7 +41,7 @@ def _is_streamer_in_db(streamer_name: str) -> bool:
         return False
     try:
         import psycopg2
-        db_url = os.environ.get("DATABASE_URL", "postgresql://luv@localhost:5432/supoclip")
+        db_url = os.environ.get("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/supoclip")
         clean_url = db_url.replace("+asyncpg", "")
         conn = psycopg2.connect(clean_url, connect_timeout=3)
         with conn.cursor() as cur:
@@ -207,18 +212,25 @@ def run_preflight(
     # ═══════════════════════════════════════════════════════════════════
 
     streamer = (clip.get("workflow_meta") or {}).get("streamer", "").lower().strip()
-    streamer_blocked = streamer in BLOCKED_STREAMERS
-    streamer_approved = (streamer in APPROVED_STREAMERS) or _is_streamer_in_db(streamer)
+    blocked = BLOCKED_STREAMERS | _parse_csv_env("BLOCKED_STREAMERS")
+    approved = APPROVED_STREAMERS | _parse_csv_env("APPROVED_STREAMERS")
+    streamer_blocked = streamer in blocked
+    in_db = _is_streamer_in_db(streamer)
+    streamer_approved = (
+        in_db
+        or (streamer in approved)
+        or (not approved and bool(streamer) and streamer != "unknown")
+    )
 
     if streamer_blocked:
-        results.append(CheckResult("Allowed Streamers", "Streamer is on the approved list", False,
-                                   f"BLOCKED: '{streamer}' is explicitly removed — do not upload"))
+        results.append(CheckResult("Allowed Streamers", "Streamer is allowed", False,
+                                   f"BLOCKED: '{streamer}' is in BLOCKED_STREAMERS — do not upload"))
     elif streamer_approved:
-        results.append(CheckResult("Allowed Streamers", "Streamer is on the approved list", True,
+        results.append(CheckResult("Allowed Streamers", "Streamer is allowed", True,
                                    f"'{streamer}' ✓"))
     else:
-        results.append(CheckResult("Allowed Streamers", "Streamer is on the approved list", False,
-                                   f"UNKNOWN: '{streamer}' is not in the approved list ({', '.join(sorted(APPROVED_STREAMERS))})"))
+        results.append(CheckResult("Allowed Streamers", "Streamer is allowed", False,
+                                   f"UNKNOWN: '{streamer}' is not active in DB or APPROVED_STREAMERS"))
 
     # ═══════════════════════════════════════════════════════════════════
     # SECTION 9 (partial): DB cross-check

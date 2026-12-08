@@ -18,7 +18,7 @@ import numpy as np
 import yt_dlp
 import whisper
 
-STUDY_DIR = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/gta_study")
+STUDY_DIR = Path("research/gta_study")
 SAMPLES_DIR = STUDY_DIR / "samples"
 SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_FILE = STUDY_DIR / "deep_video_profiles.json"

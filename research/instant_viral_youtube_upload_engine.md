@@ -45,7 +45,7 @@ We respect all content creators and will remove the video immediately upon reque
 
 ## 3. Real Published Example
 
-From published Short [`live_004732aa_1794688249_377ef868.mp4`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backend/clips/live_004732aa_1794688249_377ef868.mp4) (**Score: 95**, Duration: 55.6s):
+From published Short [`live_004732aa_1794688249_377ef868.mp4`](backend/clips/live_004732aa_1794688249_377ef868.mp4) (**Score: 95**, Duration: 55.6s):
 
 ```text
 Watch His Face When He Realizes #shorts

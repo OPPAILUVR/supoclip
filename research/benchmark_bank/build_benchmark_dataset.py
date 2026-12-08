@@ -8,7 +8,7 @@ DATA_DIR = Path(__file__).resolve().parent
 TOP_OUTPUT_FILE = DATA_DIR / "streamer_viral_benchmark_500.jsonl"
 LOW_OUTPUT_FILE = DATA_DIR / "low_performing_benchmark_200.jsonl"
 MATRIX_OUTPUT_FILE = DATA_DIR / "ground_truth_calibration_matrix.json"
-BACKEND_MATRIX_FILE = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/backend/src/data/ground_truth_calibration_matrix.json")
+BACKEND_MATRIX_FILE = Path("backend/src/data/ground_truth_calibration_matrix.json")
 
 CHANNELS = [
     {"streamer": "ishowspeed", "url": "https://www.youtube.com/@IShowSpeed/shorts"},

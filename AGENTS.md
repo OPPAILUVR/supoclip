@@ -1,13 +1,13 @@
 # SupoClip & AI Live Clipper — Standing Project Rules
 
-All agents working inside `/Users/luv/.gemini/antigravity/scratch/supoclip` (and syncing to `ai-live-clipper`) MUST follow these non-negotiable project rules:
+All agents working inside the `supoclip` monorepo (and syncing to `ai-live-clipper`) MUST follow these non-negotiable project rules:
 
 ## 1. Live Database Integrity & Test Safety
 - **NEVER run `pytest` integration tests against the live `supoclip` PostgreSQL database.** `backend/tests/conftest.py` blocks mutating the live `supoclip` DB unless `TEST_DATABASE_URL` points to an isolated test DB.
 - **Keep `generated_clips` and `live_stream_events` synchronized:**
   - Whenever clip scores are re-ranked or repaired, update **BOTH** `generated_clips` (`virality_score`, `hook_score`, `relevance_score`, `workflow_meta`) **AND** `live_stream_events` (`virality_score`) — never overwrite re-ranked scores with stale initial generation scores.
   - Preserve `live_stream_events.clip_id` links (`get_streamer_clips` in `src/services/live_clipper/streamer_repository.py` queries `JOIN generated_clips c ON c.id = e.clip_id`). Leaving `clip_id = NULL` hides clips in `/live` even when the count appears non-zero.
-  - Cross-check `@ASMONDADDY/shorts` and upload logs before restoring or modifying `workflow_meta.uploaded` so published Shorts are never re-uploaded.
+  - Cross-check your configured `YOUTUBE_CHANNEL_SHORTS_URL` and upload logs before restoring or modifying `workflow_meta.uploaded` so published Shorts are never re-uploaded.
 
 ## 2. Protected Features (Do Not Alter Unless Explicitly Requested)
 - **YouTube Description & Metadata:** Do not alter `src/utils/video_metadata.py` formatting, Section 107 attribution, no-hashtags-in-description rule, or streamer tags.
@@ -22,5 +22,5 @@ All agents working inside `/Users/luv/.gemini/antigravity/scratch/supoclip` (and
 - **No Unrequested QA Worker:** Do not add or activate a separate Worker 4 (`clip_qa_worker`) unless the user explicitly asks for it.
 
 ## 4. GitHub Repositories
-- **`OPPAILUVR/supoclip`**: Monorepo at `/Users/luv/.gemini/antigravity/scratch/supoclip`.
-- **`OPPAILUVR/ai-live-clipper`**: Standalone backend at `/Users/luv/.gemini/antigravity/scratch/live-clipper` — sync `backend/src/`, `backend/assets/`, `backend/pyproject.toml` directly to root **without** a `supoclip/` wrapper folder and excluding `.env`, `clips/`, `uploads/`, `browser_data/`, and `__pycache__`.
+- **`OPPAILUVR/supoclip`**: Monorepo root.
+- **`OPPAILUVR/ai-live-clipper`**: Standalone backend — sync `backend/src/`, `backend/assets/`, `backend/pyproject.toml` directly to root **without** a `supoclip/` wrapper folder and excluding `.env`, `clips/`, `uploads/`, `browser_data/`, and `__pycache__`.

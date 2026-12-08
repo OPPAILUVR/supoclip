@@ -135,18 +135,20 @@ def start_buffer_recording(
         stream_buffer_dir.mkdir(parents=True, exist_ok=True)
         segment_template = str(stream_buffer_dir / f"chunk_{int(time.time())}_%04d.mp4")
 
+        def _input_args(url: str) -> list[str]:
+            # FFmpeg's https reconnect flags stall on HLS (.m3u8) playlist EOF;
+            # only attach them for direct non-HLS media URLs.
+            lowered = url.lower()
+            if ".m3u8" in lowered or "playlist.ttvnw.net" in lowered:
+                return ["-i", url]
+            return ["-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5", "-i", url]
+
         if audio_url:
             cmd = [
                 _ffmpeg_path(),
                 "-y",
-                "-reconnect", "1",
-                "-reconnect_streamed", "1",
-                "-reconnect_delay_max", "5",
-                "-i", stream_url,
-                "-reconnect", "1",
-                "-reconnect_streamed", "1",
-                "-reconnect_delay_max", "5",
-                "-i", audio_url,
+                *_input_args(stream_url),
+                *_input_args(audio_url),
                 "-map", "0:v:0",
                 "-map", "1:a:0",
                 "-c:v", "copy",
@@ -162,10 +164,7 @@ def start_buffer_recording(
             cmd = [
                 _ffmpeg_path(),
                 "-y",
-                "-reconnect", "1",
-                "-reconnect_streamed", "1",
-                "-reconnect_delay_max", "5",
-                "-i", stream_url,
+                *_input_args(stream_url),
                 "-c", "copy",
                 "-f", "segment",
                 "-segment_time", "60",
@@ -301,7 +300,7 @@ def cleanup_orphaned_buffers(max_age_hours: int = 48) -> int:
 
         public_dir = BACKEND_DIR.parent / "frontend" / "public"
         if public_dir.exists():
-            for pat in ("asmon_*.mp4", "caseoh_*.mp4", "test_*.mp4"):
+            for pat in ("test_*.mp4",):
                 for fpath in public_dir.glob(pat):
                     try:
                         if fpath.stat().st_mtime < cutoff_ts:

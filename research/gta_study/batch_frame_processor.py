@@ -23,7 +23,7 @@ import numpy as np
 import yt_dlp
 import whisper
 
-STUDY_DIR = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/gta_study")
+STUDY_DIR = Path("research/gta_study")
 STUDY_DIR.mkdir(parents=True, exist_ok=True)
 TEMP_DIR = STUDY_DIR / "temp_video"
 TEMP_DIR.mkdir(parents=True, exist_ok=True)

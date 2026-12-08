@@ -67,9 +67,9 @@
     },
     "youtube_distribution": {
       "publishing_cadence": {
-        "policy": "2_2_2_PEAK_VIRALITY_SLOTS",
+        "policy": "2_1_1_PEAK_VIRALITY_SLOTS",
         "target_audience": "US & Canada (EST timezone)",
-        "daily_target_videos": 6,
+        "daily_target_videos": 4,
         "slots": {
           "slot_1_early_morning": {
             "window": "05:30 - 07:00 EST",
@@ -78,12 +78,12 @@
           },
           "slot_2_midday_lunch": {
             "window": "13:00 - 14:30 EST",
-            "videos_to_upload": 2,
+            "videos_to_upload": 1,
             "spacing_minutes": 35
           },
           "slot_3_prime_night": {
             "window": "22:00 - 23:30 EST",
-            "videos_to_upload": 2,
+            "videos_to_upload": 1,
             "spacing_minutes": 35
           }
         },
@@ -119,7 +119,7 @@
       },
       "worker_3_youtube_distribution": {
         "module": "src.workers.youtube_upload_worker",
-        "responsibility": "Dedicated YouTube uploader adhering strictly to the 2-2-2 EST prime-time virality slots."
+        "responsibility": "Dedicated YouTube uploader adhering strictly to the 2-1-1 EST prime-time virality slots."
       }
     },
     "anti_spam_pacing": {
@@ -136,8 +136,8 @@
     }
   },
   "performance_feedback_loop": {
-    "last_audit_at": "2026-12-07T07:46:31.296134+00:00",
-    "total_audited_clips": 182,
+    "last_audit_at": null,
+    "total_audited_clips": 0,
     "breakout_winners": [],
     "view_jail_30k_pool": [],
     "dead_zone_under_5k": [],
@@ -147,11 +147,11 @@
       "facial_reaction_weight": 0.2
     }
   },
-  "last_system_audit": "2026-12-07T10:47:00.103532+00:00",
-  "last_audit_status": "PASS",
+  "last_system_audit": null,
+  "last_audit_status": "PENDING",
   "audit_summary": {
     "workers": true,
-    "storage_gb": 5.12,
+    "storage_gb": 0.0,
     "drafts_in_studio": 0
   }
 }

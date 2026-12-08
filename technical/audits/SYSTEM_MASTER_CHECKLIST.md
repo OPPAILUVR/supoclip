@@ -26,17 +26,17 @@
 
 ---
 
-## 3. 2-2-2 PEAK VIRALITY SLOT DISPATCH SCHEDULE
+## 3. 2-1-1 PEAK VIRALITY SLOT DISPATCH SCHEDULE
 
 Optimized specifically for US & Canada audiences (EST timezone):
 
 | Slot | Time Window (EST) | Target Uploads | Spacing | Selection Rule |
 |---|---|---|---|---|
 | **Slot 1 (Early Morning)** | 05:30 – 07:00 EST | 2 videos | ~35 minutes apart | Highest calibrated virality score |
-| **Slot 2 (Midday / Lunch)** | 13:00 – 14:30 EST | 2 videos | ~35 minutes apart | Highest calibrated virality score |
-| **Slot 3 (Prime Night)** | 22:00 – 23:30 EST | 2 videos | ~35 minutes apart | Highest calibrated virality score |
+| **Slot 2 (Midday / Lunch)** | 13:00 – 14:30 EST | 1 video | — | Highest calibrated virality score |
+| **Slot 3 (Prime Night)** | 22:00 – 23:30 EST | 1 video | — | Highest calibrated virality score |
 
-Total: **6 standout videos per day**, interleaving streamers to prevent audience fatigue.
+Total: **4 standout videos per day**, interleaving streamers to prevent audience fatigue.
 
 ---
 

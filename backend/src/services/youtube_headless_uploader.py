@@ -313,6 +313,19 @@ class HeadlessYouTubeUploader:
             return True
         return False
 
+    async def _resolve_channel_id(self, page: Page) -> Optional[str]:
+        """Resolve the authenticated YouTube Studio channel ID from env or Studio URL."""
+        env_cid = os.getenv("YOUTUBE_CHANNEL_ID", "").strip()
+        if env_cid:
+            return env_cid
+        m = re.search(r"/channel/([^/?#]+)", page.url or "")
+        if m:
+            return m.group(1)
+        await page.goto("https://studio.youtube.com", timeout=45000, wait_until="domcontentloaded")
+        await asyncio.sleep(2)
+        m = re.search(r"/channel/([^/?#]+)", page.url or "")
+        return m.group(1) if m else None
+
     async def upload_video(
         self,
         video_path: Path,
@@ -357,13 +370,18 @@ class HeadlessYouTubeUploader:
                     raise PermissionError("YouTube Studio is not authenticated. Please import cookies or perform one-time login.")
 
                 # Pre-upload check: Check if video already exists on channel
-                content_url = "https://studio.youtube.com/channel/UCfSSIQbWKw7Pl6jCdHD_rxg/videos/short"
-                logger.info("Pre-upload check: Auditing channel to prevent duplicate uploads...")
-                await page.goto(content_url, timeout=45000, wait_until="domcontentloaded")
-                await asyncio.sleep(3)
-                await self._dismiss_unsupported_browser_interstitial(page)
-                
-                existing_rows = await page.locator("ytcp-video-row").all()
+                channel_id = await self._resolve_channel_id(page)
+                if channel_id:
+                    content_url = f"https://studio.youtube.com/channel/{channel_id}/videos/short"
+                    logger.info("Pre-upload check: Auditing channel to prevent duplicate uploads...")
+                    await page.goto(content_url, timeout=45000, wait_until="domcontentloaded")
+                    await asyncio.sleep(3)
+                    await self._dismiss_unsupported_browser_interstitial(page)
+
+                    existing_rows = await page.locator("ytcp-video-row").all()
+                else:
+                    logger.warning("Could not resolve YouTube Studio channel ID; skipping Studio pre-upload row check.")
+                    existing_rows = []
                 for r in existing_rows:
                     txt = await r.inner_text()
                     title_match = norm_title in re.sub(r'[^a-zA-Z0-9]', '', txt.lower().replace('#shorts', ''))
@@ -785,7 +803,11 @@ class HeadlessYouTubeUploader:
             context = await self.get_context(p)
             page = context.pages[0] if context.pages else await context.new_page()
             try:
-                content_url = "https://studio.youtube.com/channel/UCfSSIQbWKw7Pl6jCdHD_rxg/videos/short"
+                channel_id = await self._resolve_channel_id(page)
+                if not channel_id:
+                    logger.warning("Could not resolve YouTube Studio channel ID; skipping draft publish.")
+                    return []
+                content_url = f"https://studio.youtube.com/channel/{channel_id}/videos/short"
                 await page.goto(content_url, timeout=45000, wait_until="domcontentloaded")
                 await asyncio.sleep(3)
 
@@ -900,9 +922,13 @@ class HeadlessYouTubeUploader:
             page = context.pages[0] if context.pages else await context.new_page()
             try:
                 logger.info("Auditing YouTube Studio Content to verify video: '%s'...", expected_title)
+                channel_id = await self._resolve_channel_id(page)
+                if not channel_id:
+                    logger.warning("Could not resolve YouTube Studio channel ID for verification.")
+                    return {"found": False, "error": "Channel ID not resolved"}
                 content_urls = [
-                    "https://studio.youtube.com/channel/UCfSSIQbWKw7Pl6jCdHD_rxg/videos/short",
-                    "https://studio.youtube.com/channel/UCfSSIQbWKw7Pl6jCdHD_rxg/videos/upload"
+                    f"https://studio.youtube.com/channel/{channel_id}/videos/short",
+                    f"https://studio.youtube.com/channel/{channel_id}/videos/upload",
                 ]
                 
                 for content_url in content_urls:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import json
 import logging
 import subprocess
@@ -16,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 logger = logging.getLogger(__name__)
 
 CALIBRATION_PATH = Path(__file__).resolve().parent / "channel_calibration.json"
-DEFAULT_CHANNEL_SHORTS_URL = "https://www.youtube.com/@ASMONDADDY/shorts"
+DEFAULT_CHANNEL_SHORTS_URL = os.getenv("YOUTUBE_CHANNEL_SHORTS_URL", "").strip()
 _CACHE_TTL_S = 12 * 3600
 
 
@@ -54,6 +55,8 @@ async def refresh_channel_calibration_if_stale(
 ) -> Dict[str, Any]:
     """Fetch recent uploaded Shorts views via yt-dlp --flat-playlist and update topic/duration weights."""
     cal = load_calibration()
+    if not channel_shorts_url:
+        return cal
     now = time.time()
     if now - float(cal.get("updated_at") or 0) < _CACHE_TTL_S:
         return cal

@@ -678,7 +678,7 @@ This collective intelligence is derived from 500+ top-performing clips across al
 
 1. DURATION & CONTEXTUAL STORY ARC (DYNAMIC CONTEXT-BASED, STRICT MIN 30s, UP TO 175s FOR STORYTELLING/RANTS):
    - You MUST keep every video ABOVE 30 seconds (strict minimum: 30.0s).
-   - Long-form reaction/storytelling clips (especially Asmongold reaction breakdowns, rants, and debates like @LivestreamsMemes):
+   - Long-form reaction/storytelling clips (reaction breakdowns, rants, and debates):
      * Allow clips to run naturally between 60s and 175s (up to 3 minutes) so the complete 4-act story arc unfolds: Setup (0-20s) -> Reaction (5s) -> Monologue/Rant (45-90s) -> Punchline & Payoff (10-15s).
      * NEVER truncate before the punchline or resolution!
    - For quick, high-energy clips (sudden blunders, jumpscares), 30 to 60 seconds is fine.
@@ -727,7 +727,7 @@ This collective intelligence is derived from 500+ top-performing clips across al
 CRITICAL REQUIREMENT - 100% UNIQUE, CURIOSITY-FORCING TITLES ("hook_title"), DESCRIPTIVE THUMBNAIL HOOK ("thumbnail_hook"), & COLD-OPEN HOOK:
 - Every "hook_title" (YouTube title) MUST be 3 to 6 words + a single "😭" emoji at the end (NO quotes, NO hashtags like #shorts, NEVER spoil who or what happened — use pure open-loop curiosity/reaction phrases).
 - Style examples ONLY (DO NOT reuse or copy these exact phrases — always invent a fresh, distinct reaction/curiosity phrase tailored to the clip's emotion): "Nobody Could've Expected This 😭", "This Is Actually Insane 😭", "Not One Lie Told 😭", "He Got What He Deserved 😭".
-- Every "thumbnail_hook" (burned onto the thumbnail image) MUST be a descriptive 4–7 word headline naming who/what happened (plain text, NO quotes, NO hashtags, NO emojis, e.g. "Asmongold Exposes Pokimane Selective Outrage").
+- Every "thumbnail_hook" (burned onto the thumbnail image) MUST be a descriptive 4–7 word headline naming who/what happened (plain text, NO quotes, NO hashtags, NO emojis, e.g. "Streamer Calls Out Controversial Take").
 - Also pick a 1.5s–3.5s (5–10 word) sharpest verdict/reaction sentence from inside this clip ("cold_open_start" / "cold_open_end") to play as a cold-open hook BEFORE the main clip starts, and split that spoken hook into 2 short uppercase banner lines ("cold_open_line1" and "cold_open_line2", 2–4 words each).
 - DO NOT repeat or resemble:
 {recent_titles_clause}

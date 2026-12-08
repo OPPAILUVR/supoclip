@@ -134,8 +134,11 @@ def test_filter_builder_clears_measured_obs_box():
     assert gx >= 536
 
 
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
 def test_sample_asmon_raw_selects_bottom_left_webcam():
-    vpath = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/sample_asmon_raw.mp4")
+    vpath = _REPO_ROOT / "research" / "sample_asmon_raw.mp4"
     if not vpath.exists():
         pytest.skip("sample_asmon_raw.mp4 not present")
     res = split_detector.detect_streamer_layout(vpath, 1920, 1080)
@@ -148,7 +151,7 @@ def test_sample_asmon_raw_selects_bottom_left_webcam():
 
 
 def test_twitch_clip_caseoh_selects_top_left_webcam():
-    vpath = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/twitch_reference/twitch_clip.mp4")
+    vpath = _REPO_ROOT / "research" / "twitch_reference" / "twitch_clip.mp4"
     if not vpath.exists():
         pytest.skip("twitch_clip.mp4 not present")
     res = split_detector.detect_streamer_layout(vpath, 1920, 1080)
@@ -161,9 +164,9 @@ def test_twitch_clip_caseoh_selects_top_left_webcam():
 
 
 def test_recreated_asmon_counters_hasan_uses_40_60_not_side_by_side():
-    raw = Path("/Users/luv/.gemini/antigravity/brain/f8c2c488-830f-4375-9e1e-3e37c7a0d8a2/scratch/asmon_bug/raw_24ea0acc.mp4")
+    raw = _REPO_ROOT / "research" / "sample_raw_24ea0acc.mp4"
     if not raw.exists():
-        pytest.skip("raw_24ea0acc.mp4 not present")
+        pytest.skip("sample_raw_24ea0acc.mp4 not present")
     res = split_detector.detect_streamer_layout(raw, 1920, 1080, streamer_name="asmong", streamer_id="004732aa-748c-47fc-a78b-8c8b0e78368e")
     assert res is not None
     assert res["layout_type"] == "twitch_vertical_40_60"

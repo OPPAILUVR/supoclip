@@ -88,12 +88,12 @@
       "motion_vector_first_45_frames": true
     },
     "cadence_and_fair_share": {
-      "schedule_type": "2_2_2_slots",
-      "total_daily_uploads": 6,
+      "schedule_type": "2_1_1_slots",
+      "total_daily_uploads": 4,
       "slots": [
         {"name": "Early Morning", "window_est": "05:30 - 07:00", "count": 2},
-        {"name": "Midday Lunch", "window_est": "13:00 - 14:30", "count": 2},
-        {"name": "Prime Night", "window_est": "22:00 - 23:30", "count": 2}
+        {"name": "Midday Lunch", "window_est": "13:00 - 14:30", "count": 1},
+        {"name": "Prime Night", "window_est": "22:00 - 23:30", "count": 1}
       ],
       "selection_rule": "Highest calibrated virality score first with alternating streamer interleaving"
     },

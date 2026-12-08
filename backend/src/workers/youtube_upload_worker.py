@@ -56,7 +56,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("YouTubeUploadWorker")
 
-DB_URL = os.environ.get("DATABASE_URL", "postgresql+asyncpg://luv@localhost:5432/supoclip")
+DB_URL = os.environ.get("DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/supoclip")
 
 # Timezone for audience optimization (US East / North America)
 EST_TZ = ZoneInfo("America/New_York")
@@ -215,13 +215,14 @@ class YouTubeUploadWorker:
                 if ur[0]:
                     uploaded_titles_norm.add(_norm_title(ur[0]))
             now_mono = time.monotonic()
-            if now_mono - self._yt_live_titles_ts >= 600.0 or not self._yt_live_titles_cache:
+            channel_shorts_url = os.getenv("YOUTUBE_CHANNEL_SHORTS_URL", "").strip()
+            if channel_shorts_url and (now_mono - self._yt_live_titles_ts >= 600.0 or not self._yt_live_titles_cache):
                 try:
                     ytdlp_bin = BACKEND_DIR / ".venv" / "bin" / "yt-dlp"
                     yt_cmd = str(ytdlp_bin) if ytdlp_bin.exists() else "yt-dlp"
                     yt_out = await asyncio.to_thread(
                         subprocess.run,
-                        [yt_cmd, "--flat-playlist", "--playlist-end", "100", "--dump-json", "--no-warnings", "https://www.youtube.com/@ASMONDADDY/shorts"],
+                        [yt_cmd, "--flat-playlist", "--playlist-end", "100", "--dump-json", "--no-warnings", channel_shorts_url],
                         capture_output=True, text=True, timeout=20,
                     )
                     fresh_yt_titles: set[str] = set()
@@ -253,7 +254,10 @@ class YouTubeUploadWorker:
                 streamer = (wf.get("streamer") or "unknown").lower().strip()
                 if streamer in BLOCKED_STREAMERS:
                     continue
-                if streamer not in APPROVED_STREAMERS and streamer not in db_active_streamers:
+                if APPROVED_STREAMERS:
+                    if streamer not in APPROVED_STREAMERS and streamer not in db_active_streamers:
+                        continue
+                elif db_active_streamers and streamer not in db_active_streamers:
                     continue
 
                 raw_path = row[2]
@@ -304,8 +308,8 @@ class YouTubeUploadWorker:
                 )
                 return valid_candidates[0]
 
-            # Streamer interleaving: if top score is Asmon, and we just uploaded Asmon,
-            # but there's a CaseOh or Speed clip within 5 points, alternate!
+            # Streamer interleaving: if we just uploaded from one streamer,
+            # prefer another eligible streamer within 5 points to keep variety!
             top_score = valid_candidates[0]["virality_score"]
             if self.last_uploaded_streamer:
                 alt = [

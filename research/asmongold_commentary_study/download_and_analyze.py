@@ -6,11 +6,11 @@ import yt_dlp
 import whisper
 
 # Ensure backend src is importable for SensoryAnalyzer check
-BACKEND_ROOT = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/backend")
+BACKEND_ROOT = Path("backend")
 sys.path.insert(0, str(BACKEND_ROOT))
 from src.utils.sensory_analyzer import SensoryAnalyzer
 
-STUDY_DIR = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/asmongold_commentary_study")
+STUDY_DIR = Path("research/asmongold_commentary_study")
 VIDEOS_DIR = STUDY_DIR / "videos"
 VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
 COOKIE_FILE = str(BACKEND_ROOT / "browser_data" / "youtube_cookies.txt")

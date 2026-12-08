@@ -6,8 +6,8 @@ OUT_H = 1920
 CONTENT_H = 1344  # 70% of 1920
 FACECAM_H = 576   # 30% of 1920
 
-input_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/backend/uploads/live_buffers/09849f5b-6b0e-40d8-bed2-dc3f7bc1cb1b/chunk_0000.mp4"
-output_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/research/facecam_30_70_lab/caseoh_30_70_squeezed.mp4"
+input_video = "backend/uploads/live_buffers/09849f5b-6b0e-40d8-bed2-dc3f7bc1cb1b/chunk_0000.mp4"
+output_video = "research/facecam_30_70_lab/caseoh_30_70_squeezed.mp4"
 
 # 1. SCREEN / GAMEPLAY: Squeezed full 16:9 fit into the top 70% tile
 # Input is 1920x1080. Scaled to width 1080 -> height = 608.

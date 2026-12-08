@@ -5,6 +5,7 @@ one-time 'Verify it's you' security prompt. Once completed, Google permanently
 marks this browser profile as verified for video publishing.
 """
 
+import os
 import sys
 import json
 import asyncio
@@ -18,7 +19,7 @@ from src.utils.video_metadata import strip_and_embed_video_metadata, get_streame
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy import text
 
-DB_URL = "postgresql+asyncpg://luv@localhost:5432/supoclip"
+DB_URL = os.environ.get("DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/supoclip")
 
 async def get_test_clip():
     engine = create_async_engine(DB_URL)
@@ -62,7 +63,7 @@ async def complete_first_time_upload():
 
     clip_path = clip["file_path"]
     title = clip["title"] or "Live Stream Highlight"
-    streamer = clip["workflow_meta"].get("streamer") or "asmong"
+    streamer = clip["workflow_meta"].get("streamer") or "streamer"
     tags = get_streamer_tags(streamer)
     description = f"{title}\n\nStreamer: {streamer}\nClipped live with SupoClip AI.\n\n{' '.join(tags)}"
 

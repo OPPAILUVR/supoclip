@@ -11,9 +11,10 @@ from src.media import streamer_face_model as sfm
 from src.media.layouts import build_live_clip_layout
 
 
-SAMPLE_ASMON = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/sample_asmon_raw.mp4")
-SAMPLE_CASEOH = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/twitch_reference/twitch_clip.mp4")
-ZAP_BAD_CLIP = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/backend/clips/live_004732aa_1795642044_5496a080.mp4")
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+SAMPLE_ASMON = _REPO_ROOT / "research" / "sample_asmon_raw.mp4"
+SAMPLE_CASEOH = _REPO_ROOT / "research" / "twitch_reference" / "twitch_clip.mp4"
+ZAP_BAD_CLIP = _REPO_ROOT / "backend" / "clips" / "sample_bad_clip.mp4"
 
 
 @pytest.fixture

@@ -6,8 +6,8 @@ OUT_H = 1920
 CONTENT_H = 1344  # 70% of 1920
 FACECAM_H = 576   # 30% of 1920
 
-input_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/backups/backup_before_viral_engine_20261115_003920/backend/uploads/live_buffers/004732aa-748c-47fc-a78b-8c8b0e78368e/chunk_0016.mp4"
-output_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/research/facecam_30_70_lab/asmon_30s_30_70.mp4"
+input_video = "backups/backup_before_viral_engine_20261115_003920/backend/uploads/live_buffers/004732aa-748c-47fc-a78b-8c8b0e78368e/chunk_0016.mp4"
+output_video = "research/facecam_30_70_lab/asmon_30s_30_70.mp4"
 
 # 1. SCREEN / GAMEPLAY: Squeezed 10% from center crop
 # In 10% squeeze: clip_h = int(1344 * 0.90) = 1210 px

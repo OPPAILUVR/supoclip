@@ -1,36 +1,7 @@
 {
   "dataset_summary": {
     "total_viral_samples": 500,
-    "total_low_samples": 200,
-    "target_streamers": [
-      "ishowspeed",
-      "kai_cenat",
-      "asmongold",
-      "botez"
-    ],
-    "sample_viral_exemplars": {
-      "ishowspeed": [
-        "I RACED USAIN BOLT!",
-        "I BEAT GTA 6!",
-        "iShowSpeed\u2019s First Look At GTA 6",
-        "iShowSpeed Meets Barack Obama!",
-        "iShowSpeed Wins 2026 Streamer Of The Year! \ud83c\udfc6\ud83c\udfc6\ud83c\udfc6"
-      ],
-      "kai_cenat": [
-        "iShowSpeed vs Kai Cenat Archery Challenge!",
-        "IShowSpeed & Kai Cenat - Dogs (Official Music Video)",
-        "Kai Cenat FUNNY Moments Compilation 4",
-        "clips that made Kai Cenat famous",
-        "Kai Cenat Spawning Out of Nowhere Streamer University 2026"
-      ],
-      "asmongold": [
-        "Asmongold Reacts to His Most Hilarious Moments | By Asmonboy",
-        "Tony is going viral again..",
-        "This is the best video I've ever seen..",
-        "A\u034fs\u034fmongold LOSES IT While Watching Ali G Funniest Moments (Trump, Religion, Science & More)",
-        "All hell just broke loose.."
-      ]
-    }
+    "total_low_samples": 200
   },
   "duration_distribution": {
     "viral_avg_duration_sec": 34.8,

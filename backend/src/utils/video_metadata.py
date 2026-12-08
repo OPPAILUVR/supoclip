@@ -9,108 +9,11 @@ logger = logging.getLogger(__name__)
 
 import re
 
-STREAMER_TAGS = {
-    "ishowspeed": ["#speed", "#speedlive", "#speedclips", "#speedrage"],
-    "botez": ["#botez", "#botezlive", "#botezsisters", "#alexandrabotez", "#andreabotez"],
-    "xqc": ["#xqc", "#xqcow", "#xqcclips", "#xqcreacts", "#xqcdrama", "#juicer"],
-    "asmongold": ["#asmongold", "#asmongoldclips", "#asmongoldclip", "#zackrawrr", "#asmon", "#twitch", "#livestream", "#fyp"],
-    "asmong": ["#asmongold", "#asmongoldclips", "#asmongoldclip", "#zackrawrr", "#asmon", "#twitch", "#livestream", "#fyp"],
-    "adin": ["#adinross", "#adin", "#adinlive", "#adinclips"],
-    "kai": ["#kaicenat", "#kai", "#kaiclips", "#mafiathon", "#amp", "#kaicenatrage"],
-    "caseoh": ["#caseoh", "#caseohgames", "#caseohclips", "#caseohrage", "#caseohfunny"],
-    "caseoh_": ["#caseoh", "#caseohgames", "#caseohclips", "#caseohrage", "#caseohfunny"],
-    "nick": ["#nickeh30", "#nick", "#nickeh30clips", "#gta6", "#twitchclips"],
-    "nickeh30": ["#nickeh30", "#nick", "#nickeh30clips", "#gta6", "#twitchclips"],
-}
+STREAMER_TAGS: Dict[str, List[str]] = {}
 
-STREAMER_PROFILES = {
-    "caseoh": {
-        "display_name": "CaseOh",
-        "handle": "@caseoh_",
-        "youtube": "@CaseOh_",
-        "url": "https://www.twitch.tv/caseoh_"
-    },
-    "caseoh_": {
-        "display_name": "CaseOh",
-        "handle": "@caseoh_",
-        "youtube": "@CaseOh_",
-        "url": "https://www.twitch.tv/caseoh_"
-    },
-    "asmong": {
-        "display_name": "Asmongold (Zackrawrr)",
-        "handle": "@zackrawrr",
-        "youtube": "@AsmongoldTV",
-        "url": "https://www.twitch.tv/zackrawrr"
-    },
-    "asmongold": {
-        "display_name": "Asmongold (Zackrawrr)",
-        "handle": "@zackrawrr",
-        "youtube": "@AsmongoldTV",
-        "url": "https://www.twitch.tv/zackrawrr"
-    },
-    "kai": {
-        "display_name": "Kai Cenat",
-        "handle": "@KaiCenat",
-        "youtube": "@KaiCenat",
-        "url": "https://www.youtube.com/@KaiCenatLive"
-    },
-    "kaicenat": {
-        "display_name": "Kai Cenat",
-        "handle": "@KaiCenat",
-        "youtube": "@KaiCenat",
-        "url": "https://www.youtube.com/@KaiCenatLive"
-    },
-    "xqc": {
-        "display_name": "xQc",
-        "handle": "@xQc",
-        "youtube": "@xQcOW",
-        "url": "https://kick.com/xqc"
-    },
-    "botez": {
-        "display_name": "BotezLive (Alexandra & Andrea)",
-        "handle": "@BotezLive",
-        "youtube": "@BotezLive",
-        "url": "https://www.twitch.tv/botezlive"
-    },
-    "adin": {
-        "display_name": "Adin Ross",
-        "handle": "@adinross",
-        "youtube": "@AdinLive",
-        "url": "https://kick.com/adinross"
-    },
-    "adinross": {
-        "display_name": "Adin Ross",
-        "handle": "@adinross",
-        "youtube": "@AdinLive",
-        "url": "https://kick.com/adinross"
-    },
-    "ishowspeed": {
-        "display_name": "IShowSpeed",
-        "handle": "@IShowSpeed",
-        "youtube": "@IShowSpeed",
-        "url": "https://www.youtube.com/@IShowSpeed"
-    },
-    "nick": {
-        "display_name": "Nick Eh 30",
-        "handle": "@nickeh30",
-        "youtube": "@NickEh30",
-        "url": "https://www.twitch.tv/nickeh30"
-    },
-    "nickeh30": {
-        "display_name": "Nick Eh 30",
-        "handle": "@nickeh30",
-        "youtube": "@NickEh30",
-        "url": "https://www.twitch.tv/nickeh30"
-    },
-    "speed": {
-        "display_name": "IShowSpeed",
-        "handle": "@IShowSpeed",
-        "youtube": "@IShowSpeed",
-        "url": "https://www.youtube.com/@IShowSpeed"
-    }
-}
+STREAMER_PROFILES: Dict[str, Dict[str, str]] = {}
 
-DEFAULT_TAKEDOWN_EMAIL = os.getenv("TAKEDOWN_EMAIL", "luv5668tyagi@gmail.com")
+DEFAULT_TAKEDOWN_EMAIL = os.getenv("TAKEDOWN_EMAIL", "contact@example.com")
 
 GLOBAL_CORE_TAGS = ["#shorts", "#twitch", "#kick", "#streamer", "#funny", "#viral", "#clips", "#trending", "#fyp"]
 
@@ -135,18 +38,7 @@ def get_streamer_profile(
         "url": url
     }
 
-_TITLE_PROPER_NAMES = {
-    "asmong": "Asmongold",
-    "asmongold": "Asmongold",
-    "zackrawrr": "Asmongold",
-    "nick": "Nick",
-    "nickeh30": "Nick Eh 30",
-    "xqc": "xQc",
-    "caseoh": "CaseOh",
-    "ohnepixel": "ohnePixel",
-    "ishowspeed": "IShowSpeed",
-    "kaicenat": "Kai Cenat",
-}
+_TITLE_PROPER_NAMES: Dict[str, str] = {}
 
 _TOPIC_HASHTAGS = [
     (("gta 6", "gta6", "gta vi", "rockstar"), "#GTA6"),
@@ -160,7 +52,7 @@ _TOPIC_HASHTAGS = [
 
 
 def format_clean_youtube_title(title: str, streamer_name: str = "") -> str:
-    """Normalizes streamer casing and removes trailing #shorts from visible YouTube titles."""
+    """Normalizes spacing and removes trailing #shorts from visible YouTube titles."""
     cleaned = re.sub(r"\s*#shorts\b", "", (title or "").strip(), flags=re.IGNORECASE).strip()
     if not cleaned:
         cleaned = f"{streamer_name or 'Streamer'} Stream Moment"
@@ -196,15 +88,9 @@ def _extract_clean_summary(title: str, streamer_name: str, hook_text: str, reaso
 
 def _build_targeted_hashtags(streamer_name: str, context_text: str) -> str:
     """Selects 3-5 focused creator + topic hashtags ending with #Shorts."""
-    clean = re.sub(r"[^a-zA-Z0-9]", "", streamer_name or "").lower()
-    if "asmong" in clean or "zackrawrr" in clean:
-        tags = ["#asmongold", "#asmongoldclips", "#asmongoldclip", "#zackrawrr", "#asmon", "#moistcr1tikal", "#twitch", "#livestream", "#fyp"]
-    elif "nick" in clean:
-        tags = ["#NickEh30"]
-    else:
-        prof = get_streamer_profile(streamer_name)
-        handle_tag = "#" + re.sub(r"[^a-zA-Z0-9]", "", prof["display_name"].split(" (")[0])
-        tags = [handle_tag] if len(handle_tag) > 1 else []
+    prof = get_streamer_profile(streamer_name)
+    handle_tag = "#" + re.sub(r"[^a-zA-Z0-9]", "", prof["display_name"].split(" (")[0])
+    tags = [handle_tag] if len(handle_tag) > 1 else []
 
     lower_ctx = context_text.lower()
     for keywords, hashtag in _TOPIC_HASHTAGS:
@@ -213,8 +99,6 @@ def _build_targeted_hashtags(streamer_name: str, context_text: str) -> str:
         if len(tags) >= 4:
             break
 
-    if "#moistcr1tikal" not in tags:
-        tags.append("#moistcr1tikal")
     if "#Shorts" not in tags:
         tags.append("#Shorts")
     return " ".join(tags[:10])
@@ -254,21 +138,14 @@ Copyright Disclaimer Under Section 107 of the Copyright Act 1976. For removal: {
     return desc.strip()
 
 def get_streamer_tags(streamer_name: str) -> List[str]:
-    """Return focused, high-CTR search tags proven on top competitor Shorts."""
+    """Return focused, creator-derived search tags."""
     clean = re.sub(r"[^a-zA-Z0-9]", "", streamer_name or "").lower()
-    if "asmong" in clean or "zackrawrr" in clean:
-        return [
-            "asmongold",
-            "asmongold clips",
-            "asmongold reacts",
-            "asmongold shorts",
-            "asmongold tv",
-            "zackrawrr",
-            "asmon",
-            "asmongold highlights",
-        ]
-    raw = STREAMER_TAGS.get(clean, [])
-    return [t.lstrip("#") for t in raw]
+    if not clean:
+        return []
+    custom = [t.lstrip("#") for t in STREAMER_TAGS.get(clean, [])]
+    if custom:
+        return custom
+    return [clean, f"{clean} clips", f"{clean} highlights"]
 
 def strip_and_embed_video_metadata(
     video_path: Path,
@@ -295,7 +172,7 @@ def strip_and_embed_video_metadata(
         "-c", "copy",
         "-metadata", f"title={title}",
         "-metadata", f"artist={streamer_name}",
-        "-metadata:s:v:0", "handler_name=asmongold",
+        "-metadata:s:v:0", "handler_name=VideoHandler",
         "-metadata:s:v:0", "language=eng",
         "-metadata:s:a:0", "language=eng",
         str(temp_out)

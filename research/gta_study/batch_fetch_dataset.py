@@ -12,7 +12,7 @@ import random
 from pathlib import Path
 import yt_dlp
 
-STUDY_DIR = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/gta_study")
+STUDY_DIR = Path("research/gta_study")
 STUDY_DIR.mkdir(parents=True, exist_ok=True)
 DATASET_FILE = STUDY_DIR / "gta5_dataset_1000.jsonl"
 PROGRESS_FILE = STUDY_DIR / "fetch_progress.json"

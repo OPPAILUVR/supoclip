@@ -1,9 +1,9 @@
 # GTA 5 Multimodal Virality Study & GTA 6 Live Clipper Master Blueprint
 
 > **Research Scope**: 1,000 YouTube Shorts analyzed frame-by-frame and acoustic-level via local Whisper base and local OpenCV Haar cascade models (Zero cloud/Gemini tokens consumed). Total views analyzed: **2,604,657,912 (2.6 Billion views)**.
-> **Dataset**: [gta5_dataset_1000.jsonl](file:///Users/luv/.gemini/antigravity/scratch/supoclip/research/gta_study/gta5_dataset_1000.jsonl) (1,000 unique records)
-> **Full Frame & Audio Dataset**: [gta5_frame_analysis_1000.jsonl](file:///Users/luv/.gemini/antigravity/scratch/supoclip/research/gta_study/gta5_frame_analysis_1000.jsonl) (1,000 processed frame-by-frame records)
-> **Empirical Stats Script**: [aggregate_1000_stats.py](file:///Users/luv/.gemini/antigravity/scratch/supoclip/research/gta_study/aggregate_1000_stats.py)
+> **Dataset**: [gta5_dataset_1000.jsonl](research/gta_study/gta5_dataset_1000.jsonl) (1,000 unique records)
+> **Full Frame & Audio Dataset**: [gta5_frame_analysis_1000.jsonl](research/gta_study/gta5_frame_analysis_1000.jsonl) (1,000 processed frame-by-frame records)
+> **Empirical Stats Script**: [aggregate_1000_stats.py](research/gta_study/aggregate_1000_stats.py)
 > **Mainframe Deployment Status**: Deployed to live clipping engine (`live_stream_service.py`, `youtube_auto_scheduler.py`, `video_metadata.py`).
 > **Cropping Format**: **STRICTLY PRESERVED** — 6% right crop, 6% left crop, 1% upper crop, 1% down crop with ambient blurred canvas.
 
@@ -44,7 +44,7 @@ To prepare **SupoClip** for **GTA 6**, we completed an end-to-end, multi-tiered 
 
 ## 2. Channel Audit: Why 2 Won and 6 Flopped (Empirical Lessons)
 
-We audited the last 8 uploaded Shorts on channel `UCfSSIQbWKw7Pl6jCdHD_rxg` headlessly via Playwright Studio inspection:
+We audited the last 8 uploaded Shorts on channel `<YOUR_CHANNEL_ID>` headlessly via Playwright Studio inspection:
 - **Winner 1**: *"Watch His Face When He Realizes #shorts"* (25s) — **438 views**
 - **Winner 2**: *"The Exact Second Everything Fell Apart #shorts"* (35s) — **152 views**
 - **Flops (6 videos)**: All flatlined at **1 to 2 views**.

@@ -2,7 +2,7 @@ import json
 import numpy as np
 from collections import Counter
 
-file_path = "/Users/luv/.gemini/antigravity/scratch/supoclip/research/gta_study/gta5_frame_analysis_1000.jsonl"
+file_path = "research/gta_study/gta5_frame_analysis_1000.jsonl"
 
 records = []
 with open(file_path, "r", encoding="utf-8") as f:

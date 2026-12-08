@@ -25,7 +25,8 @@ logger = logging.getLogger("SystemAuditWatchdog")
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 ROOT_DIR = BACKEND_DIR.parent
-AUDITS_DIR = ROOT_DIR / "technical" / "audits"
+_LOCAL_AUDITS = BACKEND_DIR / "technical" / "audits"
+AUDITS_DIR = _LOCAL_AUDITS if _LOCAL_AUDITS.exists() else (ROOT_DIR / "technical" / "audits")
 CHECKLIST_FILE = AUDITS_DIR / "SYSTEM_MASTER_CHECKLIST.json"
 AUDIT_LOG_FILE = AUDITS_DIR / "SYSTEM_AUDIT_LOG.json"
 SYSTEM_MEMORY_FILE = AUDITS_DIR / "AGY_SYSTEM_MEMORY.json"
@@ -121,7 +122,11 @@ class SystemAuditWatchdog:
             async with async_playwright() as p:
                 context = await uploader.get_context(p)
                 page = context.pages[0] if context.pages else await context.new_page()
-                studio_url = "https://studio.youtube.com/channel/UCfSSIQbWKw7Pl6jCdHD_rxg/videos/short"
+                channel_id = await uploader._resolve_channel_id(page)
+                if not channel_id:
+                    results["skipped"] = True
+                    return results
+                studio_url = f"https://studio.youtube.com/channel/{channel_id}/videos/short"
                 await page.goto(studio_url, timeout=45000, wait_until="domcontentloaded")
                 await page.wait_for_timeout(3500)
 

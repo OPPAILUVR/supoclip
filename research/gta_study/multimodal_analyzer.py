@@ -20,7 +20,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-STUDY_DIR = Path("/Users/luv/.gemini/antigravity/scratch/supoclip/research/gta_study")
+STUDY_DIR = Path("research/gta_study")
 DATASET_FILE = STUDY_DIR / "gta5_dataset_1000.jsonl"
 ANALYSIS_OUTPUT = STUDY_DIR / "gta5_analysis_report.json"
 

@@ -74,7 +74,7 @@ flowchart TD
 ## 4. Engineering Implementation
 
 ### A. Semantic Boundary Guard (`is_phrase_incomplete`)
-Added to [`backend/src/services/live_stream_service.py`](file:///Users/luv/.gemini/antigravity/scratch/supoclip/backend/src/services/live_stream_service.py#L253-L330):
+Added to [`backend/src/services/live_stream_service.py`](backend/src/services/live_stream_service.py#L253-L330):
 - Detects dangling conjunctions, transition prepositions, and incomplete phrasal endings.
 - Detects anticipation lead-in triggers (e.g., `"here it comes"`, `"watch this"`), ensuring the clip extends past the announcement through the actual event.
 

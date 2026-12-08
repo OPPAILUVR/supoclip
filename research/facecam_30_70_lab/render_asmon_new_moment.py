@@ -6,8 +6,8 @@ OUT_H = 1920
 CONTENT_H = 1344
 FACECAM_H = 576
 
-input_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/backups/backup_before_viral_engine_20261115_003920/backend/uploads/live_buffers/004732aa-748c-47fc-a78b-8c8b0e78368e/chunk_0027.mp4"
-output_video = "/Users/luv/.gemini/antigravity/scratch/supoclip/research/facecam_30_70_lab/asmon_new_moment_30s.mp4"
+input_video = "backups/backup_before_viral_engine_20261115_003920/backend/uploads/live_buffers/004732aa-748c-47fc-a78b-8c8b0e78368e/chunk_0027.mp4"
+output_video = "research/facecam_30_70_lab/asmon_new_moment_30s.mp4"
 
 game_w = 964
 game_h = 1080
